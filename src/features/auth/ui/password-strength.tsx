@@ -19,7 +19,7 @@ const SEGMENTS = [
 const STRENGTH_STYLES = {
   [PasswordStrengthLevel.EMPTY]: { color: 'bg-border', textKey: undefined },
   [PasswordStrengthLevel.WEAK]: { color: 'bg-destructive', textKey: 'strengthWeak' },
-  [PasswordStrengthLevel.FAIR]: { color: 'bg-warning', textKey: 'strengthFair' },
+  [PasswordStrengthLevel.FAIR]: { color: 'bg-warning-line', textKey: 'strengthFair' },
   [PasswordStrengthLevel.GOOD]: { color: 'bg-success', textKey: 'strengthGood' },
   [PasswordStrengthLevel.STRONG]: { color: 'bg-success', textKey: 'strengthStrong' },
 } as const;
