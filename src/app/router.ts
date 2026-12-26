@@ -5,6 +5,7 @@ import { HomePage } from '@/pages/home';
 import { LoginPage } from '@/pages/login';
 import { RegisterPage } from '@/pages/register';
 import { ResetPage } from '@/pages/reset';
+import { SessionExpiredPage } from '@/pages/session-expired';
 
 import { redirectAuthorized, requireAdmin } from './auth/guards';
 import { AuthLayout } from './layouts/auth-layout';
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
           { path: '/login', Component: LoginPage },
           { path: '/register', Component: RegisterPage },
           { path: '/reset', Component: ResetPage },
+          { path: '/session-expired', Component: SessionExpiredPage },
         ],
       },
       { path: '*', Component: ErrorPage },

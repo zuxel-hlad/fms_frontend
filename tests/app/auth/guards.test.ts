@@ -64,7 +64,7 @@ test('answers a client with 403 and keeps the session', async () => {
   expect(getRefreshToken()).toBe(tokens.refresh.token);
 });
 
-test('opens the login page when the request ended the session', async () => {
+test('says that the session has ended when the request ended it', async () => {
   signIn();
   vi.mocked(getAuthUser).mockImplementation(() => {
     removeTokens();
@@ -72,7 +72,7 @@ test('opens the login page when the request ended the session', async () => {
     return Promise.reject(new AxiosError('rejected'));
   });
 
-  await expectRedirect('/login', requireAdmin);
+  await expectRedirect('/session-expired', requireAdmin);
 });
 
 test.each([undefined, 400, 404, 500])('keeps the session and passes the error on for %s', async (status) => {

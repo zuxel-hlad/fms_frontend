@@ -14,10 +14,14 @@ interface TokenProviderProps {
 const endSession = (): void => {
   removeAccessToken();
   queryClient.clear();
-  void router.navigate('/login');
+  void router.navigate('/session-expired');
 };
 
-const recheckCurrentPage = (): void => void router.navigate(router.state.location, { replace: true });
+const recheckCurrentPage = (): void => {
+  const { pathname, search } = router.state.location;
+
+  void router.navigate({ pathname, search }, { replace: true });
+};
 
 const reloadUser = (): void => void queryClient.invalidateQueries({ queryKey: [LOGGED_IN_USER_QUERY_KEY] });
 

@@ -1,5 +1,6 @@
 export { authUserQuery, LOGGED_IN_USER_QUERY_KEY, useAuthUser } from './hooks/use-auth-user';
 export { useLogin } from './hooks/use-login';
+export { useLogout } from './hooks/use-logout';
 export { useNewPasswordForm } from './hooks/use-new-password-form';
 export { useRegister } from './hooks/use-register';
 export { useResetCodeForm } from './hooks/use-reset-code-form';

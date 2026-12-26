@@ -2,11 +2,13 @@ import { LogOut } from 'lucide-react';
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { getRefreshToken, removeTokens } from '@/shared/api';
+import { useLogout } from '@/entities/auth';
+import { getRefreshToken } from '@/shared/api';
 import { IconButton } from '@/shared/kit';
 
 export function LogoutButton(): JSX.Element | null {
   const t = useTranslations<'auth'>('auth');
+  const { logout } = useLogout();
 
   if (!getRefreshToken()) return null;
 
@@ -14,7 +16,7 @@ export function LogoutButton(): JSX.Element | null {
     <IconButton
       aria-label={t('logout')}
       title={t('logout')}
-      onClick={removeTokens}
+      onClick={logout}
     >
       <LogOut />
     </IconButton>

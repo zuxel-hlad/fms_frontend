@@ -17,7 +17,10 @@ const requireAdminRole = (role: Role): void => {
 };
 
 const handleUserError = (error: unknown): never => {
-  requireSession();
+  if (!getRefreshToken()) {
+    throw redirect('/session-expired');
+  }
+
   throw error;
 };
 

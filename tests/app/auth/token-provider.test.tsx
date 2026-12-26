@@ -41,7 +41,7 @@ test('signs out everywhere when only the refresh token disappears', async () => 
 
   expireRefreshToken();
 
-  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'));
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/session-expired'));
   expect(getAccessToken()).toBeUndefined();
   expect(queryClient.getQueryData([LOGGED_IN_USER_QUERY_KEY])).toBeUndefined();
 });
@@ -52,7 +52,8 @@ test('checks the current page again when a refresh token appears', () => {
 
   act(() => signIn());
 
-  expect(navigate).toHaveBeenCalledWith(router.state.location, { replace: true });
+  const { pathname, search } = router.state.location;
+  expect(navigate).toHaveBeenCalledWith({ pathname, search }, { replace: true });
 });
 
 test('reloads the account when a new access token appears', () => {

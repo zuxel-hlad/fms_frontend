@@ -1,0 +1,5 @@
+export enum ErrorKind {
+  FORBIDDEN = 'FORBIDDEN',
+  NOT_FOUND = 'NOT_FOUND',
+  UNEXPECTED = 'UNEXPECTED',
+}
