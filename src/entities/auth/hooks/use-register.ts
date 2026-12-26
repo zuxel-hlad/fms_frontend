@@ -7,13 +7,16 @@ import { useTranslations } from 'use-intl';
 import { type AuthTokens, registerAdmin } from '@/entities/auth/api/auth-api';
 import { useFieldError } from '@/entities/auth/hooks/use-field-error';
 import { useStartSession } from '@/entities/auth/hooks/use-start-session';
+import { getPasswordStrength } from '@/entities/auth/model/password-strength';
 import { registerSchema } from '@/entities/auth/model/schema';
-import type { RegisterErrorKey, RegisterValues } from '@/entities/auth/model/types';
+import type { PasswordStrengthLevel, RegisterErrorKey, RegisterValues } from '@/entities/auth/model/types';
 
 interface RegisterState {
   register: UseFormRegister<RegisterValues>;
   errors: Partial<Record<keyof RegisterValues, string>>;
   errorMsg: string;
+  passwordStrength: PasswordStrengthLevel;
+  passwordLength: number;
   isSubmitDisabled: boolean;
   isPending: boolean;
   onSubmit: () => Promise<void>;
@@ -27,12 +30,12 @@ interface RejectedField {
 const BACKEND_PHONE_MESSAGE = 'phone must be a valid phone number';
 
 const getRejectedField = (error: Error): RejectedField | undefined => {
-  if (!isAxiosError<{ message: string | string[] }>(error)) return undefined;
+  if (!isAxiosError<{ message?: string | string[] }>(error)) return undefined;
 
   const { status, data } = error.response ?? {};
 
   if (status === 422) return { name: 'email', message: 'auth.emailTaken' };
-  if (status === 400 && data?.message.includes(BACKEND_PHONE_MESSAGE)) {
+  if (status === 400 && data?.message?.includes(BACKEND_PHONE_MESSAGE)) {
     return { name: 'phone', message: 'form.phoneInvalid' };
   }
 
@@ -53,7 +56,7 @@ export function useRegister(): RegisterState {
     const field = getRejectedField(error);
 
     if (field) {
-      setError(field.name, { message: field.message });
+      setError(field.name, { message: field.message }, { shouldFocus: true });
     }
   };
 
@@ -73,9 +76,13 @@ export function useRegister(): RegisterState {
 
   const errorMsg = error && !getRejectedField(error) ? t('common.unknownError') : '';
 
+  const passwordLength = values.password?.length ?? 0;
+
+  const passwordStrength = getPasswordStrength(values.password ?? '');
+
   const isSubmitDisabled = Object.values(values).some((value) => !value);
 
   const onSubmit = handleSubmit((submitted) => mutate(submitted));
 
-  return { register, errors, errorMsg, isSubmitDisabled, isPending, onSubmit };
+  return { register, errors, errorMsg, passwordStrength, passwordLength, isSubmitDisabled, isPending, onSubmit };
 }

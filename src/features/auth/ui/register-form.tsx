@@ -2,67 +2,78 @@ import { Mail, Phone, User } from 'lucide-react';
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { PasswordStrengthLevel } from '@/entities/auth';
+import { useRegister } from '@/entities/auth';
 import { ActionButton, FormField } from '@/shared/kit';
 
+import { AuthAlert } from './auth-alert';
 import { AuthSwitch } from './auth-switch';
 import { PasswordField } from './password-field';
 import { PasswordStrength } from './password-strength';
 
 export function RegisterForm(): JSX.Element {
   const t = useTranslations();
+  const { register, errors, errorMsg, passwordStrength, passwordLength, isSubmitDisabled, isPending, onSubmit } =
+    useRegister();
 
   return (
     <form
       noValidate
+      onSubmit={onSubmit}
       className="flex flex-col gap-4.5"
     >
       <FormField
-        name="email"
+        {...register('email')}
         type="email"
         autoComplete="username"
         label={t('noun.email')}
         placeholder={t('auth.emailPlaceholder')}
         icon={Mail}
+        error={errors.email}
       />
       <FormField
-        name="firstName"
+        {...register('firstName')}
         autoComplete="given-name"
         label={t('noun.firstName')}
         placeholder={t('auth.firstNamePlaceholder')}
         icon={User}
+        error={errors.firstName}
       />
       <FormField
-        name="lastName"
+        {...register('lastName')}
         autoComplete="family-name"
         label={t('noun.lastName')}
         placeholder={t('auth.lastNamePlaceholder')}
         icon={User}
+        error={errors.lastName}
       />
       <FormField
-        name="phone"
+        {...register('phone')}
         type="tel"
         autoComplete="tel"
         label={t('noun.phone')}
         placeholder={t('auth.phonePlaceholder')}
         icon={Phone}
+        error={errors.phone}
       />
       <div className="flex flex-col gap-2">
         <PasswordField
-          name="password"
+          {...register('password')}
           autoComplete="new-password"
           label={t('auth.password')}
+          error={errors.password}
         />
         <PasswordStrength
-          level={PasswordStrengthLevel.EMPTY}
-          length={0}
+          level={passwordStrength}
+          length={passwordLength}
         />
       </div>
+      <AuthAlert message={errorMsg} />
       <ActionButton
         type="submit"
-        disabled
+        disabled={isSubmitDisabled}
+        isLoading={isPending}
       >
-        {t('auth.registerSubmit')}
+        {t(isPending ? 'auth.registerSubmitting' : 'auth.registerSubmit')}
       </ActionButton>
       <AuthSwitch
         question={t('auth.hasAccount')}

@@ -22,6 +22,7 @@ export default {
     emailPlaceholder: 'hotboxpizza@gmail.com',
     phonePlaceholder: '+380501234567',
     registerSubmit: 'Створити акаунт',
+    registerSubmitting: 'Створюємо акаунт…',
     hasAccount: 'Вже є акаунт?',
     strengthWeak: 'Надійність: слабкий · {length} з {min} символів',
     strengthFair: 'Надійність: середній',

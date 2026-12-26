@@ -82,9 +82,12 @@ const submit = async (): Promise<void> => {
   await userEvent.click(screen.getByRole('button', { name: 'submit' }));
 };
 
-const rejectWith = (status: number, message: string | string[]): void => {
+const rejectWith = (status: number, message?: string | string[]): void => {
   vi.mocked(registerAdmin).mockRejectedValue(
-    new AxiosError('rejected', undefined, undefined, undefined, { status, data: { message } } as AxiosResponse),
+    new AxiosError('rejected', undefined, undefined, undefined, {
+      status,
+      data: message === undefined ? '' : { message },
+    } as AxiosResponse),
   );
 };
 
@@ -127,6 +130,7 @@ test.each([
   await submit();
 
   await waitFor(() => expect(screen.getByTestId(`${field}-error`)).toHaveTextContent(text));
+  expect(screen.getByLabelText(field)).toHaveFocus();
   expect(screen.getByRole('alert')).toBeEmptyDOMElement();
   expect(screen.getByRole('status')).toHaveTextContent('/register');
 
@@ -138,6 +142,7 @@ test.each([
 test.each([
   [400, ['lastName should not be empty']],
   [500, 'Internal server error'],
+  [400, undefined],
 ])('explains a %i answer as an unknown error', async (status, message) => {
   rejectWith(status, message);
 

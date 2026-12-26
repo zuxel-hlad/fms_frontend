@@ -22,6 +22,7 @@ export default {
     emailPlaceholder: 'hotboxpizza@gmail.com',
     phonePlaceholder: '+380501234567',
     registerSubmit: 'Create account',
+    registerSubmitting: 'Creating account…',
     hasAccount: 'Already have an account?',
     strengthWeak: 'Strength: weak · {length} of {min} characters',
     strengthFair: 'Strength: fair',

@@ -15,7 +15,7 @@ import { getRefreshToken, removeTokens } from '@/shared/api';
 import { interceptedInstance } from '@/shared/api/intercepted-api-request';
 import { getAccessToken } from '@/shared/api/tokens';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn() }));
+vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn(), registerAdmin: vi.fn() }));
 
 const mockAccount = (role: Role): void => {
   vi.mocked(login).mockResolvedValue(tokens);

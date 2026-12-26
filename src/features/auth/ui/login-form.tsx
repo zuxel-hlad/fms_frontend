@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { useLogin } from '@/entities/auth';
 import { ActionButton, FormField } from '@/shared/kit';
 
+import { AuthAlert } from './auth-alert';
 import { AuthSwitch } from './auth-switch';
 import { PasswordField } from './password-field';
 
@@ -42,14 +43,7 @@ export function LoginForm(): JSX.Element {
           </Link>
         }
       />
-      {errorMsg && (
-        <p
-          role="alert"
-          className="text-center text-sm text-destructive"
-        >
-          {errorMsg}
-        </p>
-      )}
+      <AuthAlert message={errorMsg} />
       <ActionButton
         type="submit"
         disabled={isSubmitDisabled}
