@@ -59,16 +59,20 @@ Do not name segments by what the code is: no `components`, `hooks`, `types` or `
 - Every slice has an `index.ts` with its public API. Import a slice only through it: `@/pages/home`, never `@/pages/home/ui/home-page`.
 - Use relative imports inside a slice and `@/` between slices and layers.
 - Slices on the same layer must not import each other. Compose them on a layer above. Entities that reference each other may use `@x`.
-- `shared/ui` and `shared/lib` have no `index.ts`; import the file directly: `@/shared/ui/button`.
+- `shared/ui` and `shared/lib` have no `index.ts`; import the file directly: `@/shared/ui/button`. Other `shared` segments are imported through `index.ts`: `@/shared/kit`.
 
 ### Where to put things
 
 - New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router.ts`.
 - shadcn/ui component: `npx shadcn@latest add <name>`, it lands in `src/shared/ui`.
+- Our own reusable component: its own folder `src/shared/kit/<name>/` with `<name>.tsx`, `index.ts`, its subcomponents and, when needed, `types.ts`. Export it from `src/shared/kit/index.ts`. It is built on top of `src/shared/ui`, with `size` and `variant` props where it needs them. An element that appears in the design more than once and is not specific to one place goes here; create it when the first screen needs it. Its texts: `src/shared/kit/i18n`.
+- Page layout (header, footer, `Outlet`): `src/app/layouts`, used as a parent route in `src/app/router.ts`.
 - Theme tokens (colors, radii, shadows): `src/app/styles/index.css`, light values in `:root`, dark values in `.dark`. The design's `accent` is `primary` in code; `accent` in code is the design's `accent-soft`.
+- Choice of light or dark theme: the storage key and rules are written twice, in the inline script of `index.html` (before the first paint) and in `src/shared/theme/theme-store.ts`. Change both together.
 - Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`.
 - New text: add the key to both `uk-UA.ts` and `en-US.ts` in the slice's `i18n`. For a new slice, export its translations from `index.ts` and register them in `src/app/i18n/messages.ts`.
 - Test: `tests/<slice>/<layer>/<same folders as in the slice>/<file>.test.ts(x)`, never inside `src`. `src/entities/user/model/user-store.ts` is tested in `tests/user/entities/model/user-store.test.ts`, `src/features/user/ui/login-form.tsx` in `tests/user/features/ui/login-form.test.tsx`. `shared` and `app` have no slices, so the path repeats `src`: `tests/shared/i18n/locale-store.test.ts`.
+- Every component has its own test, reusable or not, including subcomponents.
 - Tests import through `@/`. A test may import an internal file of a slice directly when `index.ts` does not export it.
 - Run tests with `npm test`, or `npm test -- --run` for a single pass.
 - File and folder names: kebab-case.
@@ -79,11 +83,14 @@ Do not name segments by what the code is: no `components`, `hooks`, `types` or `
 
 These rules apply to code we write ourselves, not to generated shadcn/ui components.
 
+- Comments in code are forbidden: any kind, in any file, under any conditions, including configs, tests, styles and HTML. Make the code clear through naming and structure instead.
 - Every function declares its return type explicitly. Exception: inline callbacks whose type TypeScript infers from context, such as `onClick={() => handleSelect(id)}`.
 - Components are function declarations: `export function ComponentName` or `export default function ComponentName`.
 - Hooks are named `useSomething`.
 - Hooks that accept generics are always called with explicit type arguments: `useState<number>(0)`, `useRef<HTMLDivElement>(null)`.
 - Functions inside components and hooks are arrow functions.
+- Describe objects with `interface`. Use `type` for unions and for what an interface cannot express.
+- Split a component with a lot of markup into subcomponents in the same `ui` folder. Do not export them from the slice's `index.ts`.
 
 ```tsx
 export function UserCard({ user }: UserCardProps): JSX.Element {
@@ -91,7 +98,6 @@ export function UserCard({ user }: UserCardProps): JSX.Element {
 
   const handleSelect = (id: string): void => {
     setCount((prev) => prev + 1);
-    // ...
   };
 
   return (

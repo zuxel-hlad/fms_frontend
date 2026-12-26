@@ -1,5 +1,5 @@
 import { type JSX, type ReactNode, useEffect } from 'react';
-import { IntlProvider } from 'use-intl';
+import { IntlProvider, type Messages } from 'use-intl';
 
 import { type Locale, useLocaleStore } from '@/shared/i18n';
 
@@ -19,7 +19,7 @@ export function I18nProvider({ children }: I18nProviderProps): JSX.Element {
   return (
     <IntlProvider
       locale={locale}
-      messages={messages[locale]}
+      messages={messages[locale] satisfies Messages}
     >
       {children}
     </IntlProvider>

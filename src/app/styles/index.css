@@ -203,4 +203,11 @@
   html {
     @apply font-sans;
   }
+  a {
+    @apply inline-block transition-colors;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
 }
