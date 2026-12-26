@@ -1,4 +1,4 @@
-import { loginSchema, registerSchema } from '@/entities/auth/model/schema';
+import { loginSchema, newPasswordSchema, registerSchema, resetCodeSchema } from '@/entities/auth/model/schema';
 
 const getMessages = (email: string, password: string): string[] =>
   loginSchema.safeParse({ email, password }).error?.issues.map((issue) => issue.message) ?? [];
@@ -45,4 +45,16 @@ test.each(['+12345678', '+123456789012345'])('accepts the phone %s of a boundary
 
 test.each(['0501234567', '+1234567', '+1234567890123456', '+38050abc4567'])('rejects the phone %s', (phone) => {
   expect(getRegisterMessages({ phone })).toEqual(['form.phoneInvalid']);
+});
+
+test('accepts only a six-digit code', () => {
+  expect(resetCodeSchema.safeParse({ code: '390724' }).success).toBe(true);
+  expect(resetCodeSchema.safeParse({ code: '39072a' }).success).toBe(false);
+});
+
+test('requires the repeated password to match', () => {
+  const password = 'secret-password';
+
+  expect(newPasswordSchema.safeParse({ password, confirmPassword: password }).success).toBe(true);
+  expect(newPasswordSchema.safeParse({ password, confirmPassword: 'other' }).success).toBe(false);
 });

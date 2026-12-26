@@ -1,6 +1,12 @@
 import type { z } from 'zod';
 
-import type { loginSchema, registerSchema } from '@/entities/auth/model/schema';
+import type {
+  loginSchema,
+  newPasswordSchema,
+  registerSchema,
+  resetCodeSchema,
+  resetEmailSchema,
+} from '@/entities/auth/model/schema';
 
 export enum Role {
   ADMIN = 'ADMIN',
@@ -13,6 +19,12 @@ export enum PasswordStrengthLevel {
   FAIR,
   GOOD,
   STRONG,
+}
+
+export enum ResetStep {
+  EMAIL = 1,
+  CODE,
+  PASSWORD,
 }
 
 export interface AuthUser {
@@ -34,3 +46,17 @@ export type RegisterErrorKey =
 export type LoginValues = z.infer<typeof loginSchema>;
 
 export type RegisterValues = z.infer<typeof registerSchema>;
+
+export type ResetErrorKey = LoginErrorKey | 'auth.passwordMismatch';
+
+export type ResetEmailValues = z.infer<typeof resetEmailSchema>;
+
+export type ResetCodeValues = z.infer<typeof resetCodeSchema>;
+
+export type NewPasswordValues = z.infer<typeof newPasswordSchema>;
+
+export interface ResetPasswordValues {
+  email: string;
+  code: string;
+  password: string;
+}

@@ -1,4 +1,4 @@
-import { getAuthUser, login, registerAdmin } from '@/entities/auth/api/auth-api';
+import { getAuthUser, login, registerAdmin, resetPassword, sendResetCode } from '@/entities/auth/api/auth-api';
 import { Role } from '@/entities/auth/model/types';
 import { apiRequest, interceptedApiRequest } from '@/shared/api';
 
@@ -36,4 +36,20 @@ test('registers an administrator without a token', async () => {
     url: '/auth/register',
     data: { user: { ...values, role: Role.ADMIN } },
   });
+});
+
+test('asks for a reset code without a token', async () => {
+  const data = { email: 'admin@hotbox.test' };
+
+  await sendResetCode(data);
+
+  expect(apiRequest).toHaveBeenCalledWith({ method: 'POST', url: '/auth/password/reset/send-otp', data });
+});
+
+test('resets the password with the code', async () => {
+  const data = { email: 'admin@hotbox.test', code: '390724', password: 'secret-password' };
+
+  await resetPassword(data);
+
+  expect(apiRequest).toHaveBeenCalledWith({ method: 'POST', url: '/auth/password/reset/verify-otp', data });
 });

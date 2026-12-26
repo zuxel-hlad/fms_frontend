@@ -1,6 +1,13 @@
 import type { AxiosRequestConfig } from 'axios';
 
-import { type AuthUser, type LoginValues, type RegisterValues, Role } from '@/entities/auth/model/types';
+import {
+  type AuthUser,
+  type LoginValues,
+  type RegisterValues,
+  type ResetEmailValues,
+  type ResetPasswordValues,
+  Role,
+} from '@/entities/auth/model/types';
 import { apiRequest, interceptedApiRequest, type Token } from '@/shared/api';
 
 export interface AuthTokens {
@@ -23,6 +30,26 @@ export const registerAdmin = (values: RegisterValues): Promise<AuthTokens> => {
     method: 'POST',
     url: '/auth/register',
     data: { user: { ...values, role: Role.ADMIN } },
+  };
+
+  return apiRequest<AuthTokens>(config);
+};
+
+export const sendResetCode = (data: ResetEmailValues): Promise<void> => {
+  const config: AxiosRequestConfig = {
+    method: 'POST',
+    url: '/auth/password/reset/send-otp',
+    data,
+  };
+
+  return apiRequest<void>(config);
+};
+
+export const resetPassword = (data: ResetPasswordValues): Promise<AuthTokens> => {
+  const config: AxiosRequestConfig = {
+    method: 'POST',
+    url: '/auth/password/reset/verify-otp',
+    data,
   };
 
   return apiRequest<AuthTokens>(config);
