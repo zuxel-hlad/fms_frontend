@@ -19,6 +19,7 @@ Keep this section up to date as the stack changes.
 - i18n: use-intl (the core of next-intl, same API); locales `uk-UA` (default) and `en-US`, stored in localStorage
 - Tests: Vitest with React Testing Library (jsdom)
 - Code quality: ESLint, Prettier, Steiger (FSD rules), pre-commit via Husky and lint-staged
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs format check, lint, tests and build on pull requests and pushes to `main` and `dev`
 
 ## Architecture
 
