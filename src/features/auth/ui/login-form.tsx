@@ -3,14 +3,14 @@ import type { JSX } from 'react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 
-import { useLoginForm } from '@/entities/auth';
+import { useLogin } from '@/entities/auth';
 import { ActionButton, FormField } from '@/shared/kit';
 
 import { PasswordField } from './password-field';
 
 export function LoginForm(): JSX.Element {
   const t = useTranslations<'auth'>('auth');
-  const { register, errors, isSubmitDisabled, onSubmit } = useLoginForm();
+  const { register, errors, errorMsg, isSubmitDisabled, isPending, onSubmit } = useLogin();
 
   return (
     <form
@@ -41,11 +41,20 @@ export function LoginForm(): JSX.Element {
           </Link>
         }
       />
+      {errorMsg && (
+        <p
+          role="alert"
+          className="text-center text-sm text-destructive"
+        >
+          {errorMsg}
+        </p>
+      )}
       <ActionButton
         type="submit"
         disabled={isSubmitDisabled}
+        isLoading={isPending}
       >
-        {t('submit')}
+        {t(isPending ? 'submitting' : 'submit')}
       </ActionButton>
       <p className="text-center text-[15px] text-subtle-foreground">
         {t('noAccount')}{' '}

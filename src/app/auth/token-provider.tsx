@@ -1,33 +1,42 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
+import type { CookieChangeOptions } from 'universal-cookie';
 
-import { authUserQuery } from '@/entities/auth';
-import { ACCESS_TOKEN, onTokenChange, REFRESH_TOKEN, removeAccessToken } from '@/shared/api';
-
-import { router } from '../router';
+import { queryClient } from '@/app/query-client';
+import { router } from '@/app/router';
+import { LOGGED_IN_USER_QUERY_KEY } from '@/entities/auth';
+import { onTokenChange, removeAccessToken } from '@/shared/api';
+import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/shared/config';
 
 interface TokenProviderProps {
   children: ReactNode;
 }
 
+const endSession = (): void => {
+  removeAccessToken();
+  queryClient.clear();
+  void router.navigate('/login');
+};
+
+const recheckCurrentPage = (): void => void router.navigate(router.state.location, { replace: true });
+
+const reloadUser = (): void => void queryClient.invalidateQueries({ queryKey: [LOGGED_IN_USER_QUERY_KEY] });
+
+const handleTokenChange = ({ name, value }: CookieChangeOptions): void => {
+  if (name === REFRESH_TOKEN && !value) {
+    endSession();
+  }
+
+  if (name === REFRESH_TOKEN && value) {
+    recheckCurrentPage();
+  }
+
+  if (name === ACCESS_TOKEN && value) {
+    reloadUser();
+  }
+};
+
 export function TokenProvider({ children }: TokenProviderProps): ReactNode {
-  const queryClient = useQueryClient();
-
-  useEffect(
-    () =>
-      onTokenChange(({ name, value }) => {
-        if (name === REFRESH_TOKEN && !value) {
-          removeAccessToken();
-          queryClient.clear();
-          void router.navigate('/login');
-        }
-
-        if (name === ACCESS_TOKEN && value) {
-          void queryClient.invalidateQueries({ queryKey: authUserQuery.queryKey });
-        }
-      }),
-    [queryClient],
-  );
+  useEffect(() => onTokenChange(handleTokenChange), []);
 
   return children;
 }

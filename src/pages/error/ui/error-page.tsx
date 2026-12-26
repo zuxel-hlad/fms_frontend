@@ -2,22 +2,40 @@ import type { JSX } from 'react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { useTranslations } from 'use-intl';
 
-import { buttonVariants } from '@/shared/ui/button';
+import { getRefreshToken, removeTokens } from '@/shared/api';
+import { Button, buttonVariants } from '@/shared/ui/button';
 
 export function ErrorPage(): JSX.Element {
-  const t = useTranslations<'error'>('error');
+  const t = useTranslations();
   const error = useRouteError();
-  const isNotFound = !error || (isRouteErrorResponse(error) && error.status === 404);
+  const status = isRouteErrorResponse(error) ? error.status : undefined;
+  const isForbidden = status === 403;
+  const isNotFound = !error || status === 404;
+  const canLogOut = isForbidden || (!isNotFound && Boolean(getRefreshToken()));
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4">
-      <h1 className="text-2xl font-medium">{t(isNotFound ? 'notFound' : 'unexpected')}</h1>
-      <Link
-        to="/"
-        className={buttonVariants()}
-      >
-        {t('goHome')}
-      </Link>
+      <h1 className="text-2xl font-medium">
+        {isForbidden ? t('auth.accessDenied') : t(isNotFound ? 'error.notFound' : 'error.unexpected')}
+      </h1>
+      <div className="flex gap-2">
+        {!isForbidden && (
+          <Link
+            to="/"
+            className={buttonVariants()}
+          >
+            {t('error.goHome')}
+          </Link>
+        )}
+        {canLogOut && (
+          <Button
+            variant={isForbidden ? 'default' : 'outline'}
+            onClick={removeTokens}
+          >
+            {t('auth.logout')}
+          </Button>
+        )}
+      </div>
     </main>
   );
 }

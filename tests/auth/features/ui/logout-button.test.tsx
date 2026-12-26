@@ -1,26 +1,22 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter } from 'react-router';
-import { RouterProvider } from 'react-router/dom';
+import { signIn } from '@tests/session';
 
 import { I18nProvider } from '@/app/i18n/i18n-provider';
-import { useSessionStore } from '@/entities/auth/model/session-store';
 import { LogoutButton } from '@/features/auth';
+import { getRefreshToken, removeTokens } from '@/shared/api';
 
-function renderButton(): void {
-  const router = createMemoryRouter([
-    { path: '/', Component: LogoutButton },
-    { path: '/login', element: <h1>Вхід</h1> },
-  ]);
-
+const renderButton = (): void => {
   render(
     <I18nProvider>
-      <RouterProvider router={router} />
+      <LogoutButton />
     </I18nProvider>,
   );
-}
+};
 
-afterEach(() => act(() => useSessionStore.getState().signOut()));
+afterEach(() => {
+  removeTokens();
+});
 
 test('is hidden for a signed out user', () => {
   renderButton();
@@ -28,12 +24,11 @@ test('is hidden for a signed out user', () => {
   expect(screen.queryByRole('button', { name: 'Вийти' })).not.toBeInTheDocument();
 });
 
-test('signs out and opens the login page', async () => {
-  useSessionStore.getState().signIn();
+test('removes the tokens', async () => {
+  signIn();
   renderButton();
 
   await userEvent.click(screen.getByRole('button', { name: 'Вийти' }));
 
-  expect(await screen.findByRole('heading', { name: 'Вхід' })).toBeInTheDocument();
-  expect(useSessionStore.getState().isAuthenticated).toBe(false);
+  expect(getRefreshToken()).toBeUndefined();
 });

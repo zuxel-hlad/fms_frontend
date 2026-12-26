@@ -8,13 +8,11 @@ interface ThemeState {
   setTheme: (theme: Theme) => void;
 }
 
-function isTheme(value: unknown): value is Theme {
-  return value === 'light' || value === 'dark';
-}
+const isTheme = (value: unknown): value is Theme => value === 'light' || value === 'dark';
 
-function applyTheme({ theme }: ThemeState): void {
+const applyTheme = ({ theme }: ThemeState): void => {
   document.documentElement.classList.toggle('dark', theme === 'dark');
-}
+};
 
 export const useThemeStore = create<ThemeState>()(
   persist(

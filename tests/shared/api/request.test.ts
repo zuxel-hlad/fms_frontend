@@ -1,17 +1,11 @@
+import { createToken, signIn, tokens } from '@tests/session';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 
-import {
-  ACCESS_TOKEN,
-  apiRequest,
-  getAccessToken,
-  getRefreshToken,
-  interceptedApiRequest,
-  REFRESH_TOKEN,
-  removeTokens,
-  saveToken,
-} from '@/shared/api';
-import { interceptedInstance } from '@/shared/api/intercepted-instance';
-import { publicInstance } from '@/shared/api/public-instance';
+import { apiRequest, getRefreshToken, interceptedApiRequest, removeTokens, saveToken } from '@/shared/api';
+import { publicInstance } from '@/shared/api/api-request';
+import { interceptedInstance } from '@/shared/api/intercepted-api-request';
+import { getAccessToken } from '@/shared/api/tokens';
+import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/shared/config';
 
 const respond = (config: InternalAxiosRequestConfig, data: unknown): AxiosResponse => ({
   data,
@@ -33,12 +27,19 @@ const getSentHeader = (): unknown => protectedAdapter.mock.lastCall?.[0].headers
 
 const getData = (): Promise<string> => interceptedApiRequest<string>({ url: '/data' });
 
+const renewedToken = createToken('renewed');
+const newRefreshToken = createToken('new-refresh');
+
+const signInAgain = (): void => {
+  removeTokens();
+  saveToken(ACCESS_TOKEN, createToken('new-access'));
+  saveToken(REFRESH_TOKEN, newRefreshToken);
+};
+
 beforeEach(() => {
   publicInstance.defaults.adapter = publicAdapter;
   interceptedInstance.defaults.adapter = protectedAdapter;
-  publicAdapter.mockReset().mockImplementation((config) => {
-    return Promise.resolve(respond(config, { token: 'header.renewed.sign', expiresIn: 3600 }));
-  });
+  publicAdapter.mockReset().mockImplementation((config) => Promise.resolve(respond(config, renewedToken)));
   protectedAdapter.mockReset().mockImplementation((config) => Promise.resolve(respond(config, 'data')));
 });
 
@@ -47,7 +48,7 @@ afterEach(() => {
 });
 
 test('sends no token with a plain request', async () => {
-  saveToken(ACCESS_TOKEN, { token: 'header.access.sign', expiresIn: 3600 });
+  saveToken(ACCESS_TOKEN, tokens.access);
 
   await apiRequest({ url: '/auth/login' });
 
@@ -55,11 +56,11 @@ test('sends no token with a plain request', async () => {
 });
 
 test('sends the access token in the Token scheme', async () => {
-  saveToken(ACCESS_TOKEN, { token: 'header.access.sign', expiresIn: 3600 });
+  saveToken(ACCESS_TOKEN, tokens.access);
 
   await expect(getData()).resolves.toBe('data');
 
-  expect(getSentHeader()).toBe('Token header.access.sign');
+  expect(getSentHeader()).toBe(`Token ${tokens.access.token}`);
   expect(publicAdapter).not.toHaveBeenCalled();
 });
 
@@ -70,20 +71,39 @@ test('sends no header without tokens', async () => {
   expect(publicAdapter).not.toHaveBeenCalled();
 });
 
-test('renews the access token once for parallel requests', async () => {
-  saveToken(REFRESH_TOKEN, { token: 'header.refresh.sign', expiresIn: 3600 });
+test('renews the access token before a request', async () => {
+  saveToken(REFRESH_TOKEN, tokens.refresh);
 
-  await Promise.all([getData(), getData()]);
+  await getData();
 
   expect(publicAdapter).toHaveBeenCalledTimes(1);
   expect(publicAdapter.mock.lastCall?.[0].url).toBe('/token/renew');
-  expect(publicAdapter.mock.lastCall?.[0].data).toBe(JSON.stringify({ token: 'header.refresh.sign' }));
-  expect(getSentHeader()).toBe('Token header.renewed.sign');
-  expect(getAccessToken()).toBe('header.renewed.sign');
+  expect(publicAdapter.mock.lastCall?.[0].data).toBe(JSON.stringify({ token: tokens.refresh.token }));
+  expect(getSentHeader()).toBe(`Token ${renewedToken.token}`);
+  expect(getAccessToken()).toBe(renewedToken.token);
 });
 
-test.each([400, 401])('removes the tokens when the renewal answers %i', async (status) => {
-  saveToken(REFRESH_TOKEN, { token: 'header.refresh.sign', expiresIn: 3600 });
+test('renews the access token once for parallel requests', async () => {
+  saveToken(REFRESH_TOKEN, tokens.refresh);
+
+  await Promise.all([getData(), getData(), getData()]);
+
+  expect(publicAdapter).toHaveBeenCalledTimes(1);
+  expect(protectedAdapter).toHaveBeenCalledTimes(3);
+  expect(getSentHeader()).toBe(`Token ${renewedToken.token}`);
+});
+
+test('sends a form with a file as a form', async () => {
+  const form = new FormData();
+  form.append('image', new File(['pizza'], 'pizza.png'));
+
+  await interceptedApiRequest({ method: 'POST', url: '/data', data: form });
+
+  expect(protectedAdapter.mock.lastCall?.[0].data).toBe(form);
+});
+
+test.each([400, 401])('removes the tokens when the renewal is rejected with %i', async (status) => {
+  saveToken(REFRESH_TOKEN, tokens.refresh);
   publicAdapter.mockImplementation((config) => reject(config, status));
 
   await expect(getData()).rejects.toThrow('rejected');
@@ -93,22 +113,82 @@ test.each([400, 401])('removes the tokens when the renewal answers %i', async (s
 });
 
 test('keeps the refresh token on a server error and renews again next time', async () => {
-  saveToken(REFRESH_TOKEN, { token: 'header.refresh.sign', expiresIn: 3600 });
+  saveToken(REFRESH_TOKEN, tokens.refresh);
   publicAdapter.mockImplementationOnce((config) => reject(config, 500));
 
   await expect(getData()).rejects.toThrow('rejected');
-  expect(getRefreshToken()).toBe('header.refresh.sign');
+  expect(getRefreshToken()).toBe(tokens.refresh.token);
 
   await expect(getData()).resolves.toBe('data');
   expect(publicAdapter).toHaveBeenCalledTimes(2);
 });
 
+test('removes the tokens when the server rejects the access token', async () => {
+  signIn();
+  protectedAdapter.mockImplementation((config) => reject(config, 401));
+
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(getAccessToken()).toBeUndefined();
+  expect(getRefreshToken()).toBeUndefined();
+});
+
+test('keeps a new session when the access token of the old one is rejected late', async () => {
+  signIn();
+  protectedAdapter.mockImplementation((config) => {
+    signInAgain();
+
+    return reject(config, 401);
+  });
+
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(getRefreshToken()).toBe(newRefreshToken.token);
+});
+
+test.each([400, 401])(
+  'keeps a new session when the renewal of the old one is rejected late with %i',
+  async (status) => {
+    saveToken(REFRESH_TOKEN, tokens.refresh);
+    publicAdapter.mockImplementation((config) => {
+      signInAgain();
+
+      return reject(config, status);
+    });
+
+    await expect(getData()).rejects.toThrow('rejected');
+
+    expect(getRefreshToken()).toBe(newRefreshToken.token);
+  },
+);
+
+test('keeps the tokens when the server answers a usual request with 400', async () => {
+  signIn();
+  protectedAdapter.mockImplementation((config) => reject(config, 400));
+
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(getRefreshToken()).toBe(tokens.refresh.token);
+});
+
+test('does not print a failed request, which carries the password and the tokens', async () => {
+  const log = vi.spyOn(console, 'error');
+  publicAdapter.mockImplementation((config) => reject(config, 422));
+  protectedAdapter.mockImplementation((config) => reject(config, 500));
+
+  await expect(apiRequest({ method: 'POST', url: '/auth/login' })).rejects.toThrow('rejected');
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(log).not.toHaveBeenCalled();
+  log.mockRestore();
+});
+
 test('does not bring the access token back after a logout during the renewal', async () => {
-  saveToken(REFRESH_TOKEN, { token: 'header.refresh.sign', expiresIn: 3600 });
+  saveToken(REFRESH_TOKEN, tokens.refresh);
   publicAdapter.mockImplementation((config) => {
     removeTokens();
 
-    return Promise.resolve(respond(config, { token: 'header.renewed.sign', expiresIn: 3600 }));
+    return Promise.resolve(respond(config, renewedToken));
   });
 
   await getData();

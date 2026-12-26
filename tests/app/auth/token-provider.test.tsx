@@ -1,31 +1,29 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { signIn } from '@tests/session';
 
 import { TokenProvider } from '@/app/auth/token-provider';
+import { queryClient } from '@/app/query-client';
 import { router } from '@/app/router';
-import { ACCESS_TOKEN, getAccessToken, REFRESH_TOKEN, removeTokens, saveToken } from '@/shared/api';
+import { LOGGED_IN_USER_QUERY_KEY } from '@/entities/auth';
+import { removeTokens } from '@/shared/api';
+import { getAccessToken } from '@/shared/api/tokens';
+import { REFRESH_TOKEN } from '@/shared/config';
 
-const renderProvider = (): QueryClient => {
-  const queryClient = new QueryClient();
-
+const renderProvider = (): void => {
   render(
-    <QueryClientProvider client={queryClient}>
-      <TokenProvider>
-        <p>content</p>
-      </TokenProvider>
-    </QueryClientProvider>,
+    <TokenProvider>
+      <p>content</p>
+    </TokenProvider>,
   );
-
-  return queryClient;
 };
 
-const signIn = (): void => {
-  saveToken(REFRESH_TOKEN, { token: 'header.refresh.sign', expiresIn: 3600 });
-  saveToken(ACCESS_TOKEN, { token: 'header.access.sign', expiresIn: 3600 });
+const expireRefreshToken = (): void => {
+  document.cookie = `${REFRESH_TOKEN}=; path=/; max-age=0`;
 };
 
 afterEach(() => {
   act(() => removeTokens());
+  queryClient.clear();
   vi.restoreAllMocks();
 });
 
@@ -35,24 +33,33 @@ test('renders its children', () => {
   expect(screen.getByText('content')).toBeInTheDocument();
 });
 
-test('signs out everywhere when the refresh token disappears', () => {
+test('signs out everywhere when only the refresh token disappears', async () => {
   const navigate = vi.spyOn(router, 'navigate').mockResolvedValue();
   signIn();
-  const queryClient = renderProvider();
-  queryClient.setQueryData(['auth-user'], { id: 1 });
+  renderProvider();
+  queryClient.setQueryData([LOGGED_IN_USER_QUERY_KEY], { id: 1 });
 
-  act(() => removeTokens());
+  expireRefreshToken();
 
-  expect(navigate).toHaveBeenCalledWith('/login');
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'));
   expect(getAccessToken()).toBeUndefined();
-  expect(queryClient.getQueryData(['auth-user'])).toBeUndefined();
+  expect(queryClient.getQueryData([LOGGED_IN_USER_QUERY_KEY])).toBeUndefined();
+});
+
+test('checks the current page again when a refresh token appears', () => {
+  const navigate = vi.spyOn(router, 'navigate').mockResolvedValue();
+  renderProvider();
+
+  act(() => signIn());
+
+  expect(navigate).toHaveBeenCalledWith(router.state.location, { replace: true });
 });
 
 test('reloads the account when a new access token appears', () => {
-  const queryClient = renderProvider();
+  renderProvider();
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
 
   act(() => signIn());
 
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['auth-user'] });
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: [LOGGED_IN_USER_QUERY_KEY] });
 });

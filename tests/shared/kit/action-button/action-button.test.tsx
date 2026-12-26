@@ -20,3 +20,28 @@ test('is a 52px button that handles clicks', async () => {
   expect(button).toHaveClass('h-13', 'w-full');
   expect(handleClick).toHaveBeenCalledOnce();
 });
+
+test('keeps its colour, spins and does not submit while loading', async () => {
+  const handleSubmit = vi.fn<() => void>();
+  render(
+    <form onSubmit={handleSubmit}>
+      <input aria-label="name" />
+      <ActionButton
+        type="submit"
+        disabled
+        isLoading
+      >
+        Входимо…
+      </ActionButton>
+    </form>,
+  );
+
+  const button = screen.getByRole('button', { name: 'Входимо…' });
+  await userEvent.click(button);
+  await userEvent.type(screen.getByLabelText('name'), '{Enter}');
+
+  expect(button).toHaveAttribute('aria-disabled', 'true');
+  expect(button).not.toHaveAttribute('disabled');
+  expect(button.querySelector('.animate-spin')).toBeInTheDocument();
+  expect(handleSubmit).not.toHaveBeenCalled();
+});

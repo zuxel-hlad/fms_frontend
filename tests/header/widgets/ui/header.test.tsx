@@ -1,13 +1,14 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { signIn } from '@tests/session';
 import { MemoryRouter } from 'react-router';
 import { IntlProvider } from 'use-intl';
 
 import { authUA } from '@/entities/auth';
-import { useSessionStore } from '@/entities/auth/model/session-store';
+import { removeTokens } from '@/shared/api';
 import { kitUA } from '@/shared/kit';
 import { Header } from '@/widgets/header';
 
-function renderHeader(): void {
+const renderHeader = (): void => {
   render(
     <IntlProvider
       locale="uk-UA"
@@ -18,9 +19,11 @@ function renderHeader(): void {
       </MemoryRouter>
     </IntlProvider>,
   );
-}
+};
 
-afterEach(() => act(() => useSessionStore.getState().signOut()));
+afterEach(() => {
+  removeTokens();
+});
 
 test('shows the home link, language switcher and theme button', () => {
   renderHeader();
@@ -33,7 +36,7 @@ test('shows the home link, language switcher and theme button', () => {
 });
 
 test('shows the logout button to a signed in user', () => {
-  useSessionStore.getState().signIn();
+  signIn();
   renderHeader();
 
   expect(screen.getByRole('button', { name: 'Вийти' })).toBeInTheDocument();

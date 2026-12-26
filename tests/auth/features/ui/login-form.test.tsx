@@ -1,14 +1,17 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { I18nProvider } from '@/app/i18n/i18n-provider';
-import { useSessionStore } from '@/entities/auth/model/session-store';
+import { login } from '@/entities/auth/api/auth-api';
 import { LoginForm } from '@/features/auth';
 import { useLocaleStore } from '@/shared/i18n';
 
-function renderForm(): void {
+vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn() }));
+
+const renderForm = (): void => {
   const router = createMemoryRouter(
     [
       { path: '/', element: <h1>Головна</h1> },
@@ -19,15 +22,16 @@ function renderForm(): void {
 
   render(
     <I18nProvider>
-      <RouterProvider router={router} />
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
     </I18nProvider>,
   );
-}
+};
 
 afterEach(() =>
   act(() => {
     useLocaleStore.getState().setLocale('uk-UA');
-    useSessionStore.getState().signOut();
   }),
 );
 
@@ -69,15 +73,21 @@ test('shows errors in the current language and stays on the page', async () => {
   expect(email).toHaveAccessibleDescription('Enter your email');
 });
 
-test('opens the home page after a valid submit', async () => {
+test('sends the values once and shows the progress while waiting for the answer', async () => {
+  vi.mocked(login).mockReturnValue(new Promise(() => {}));
   renderForm();
 
   await userEvent.type(screen.getByLabelText('Email'), 'admin@hotbox.test');
   await userEvent.type(screen.getByLabelText('Пароль'), 'secret-password');
   await userEvent.click(screen.getByRole('button', { name: 'Увійти' }));
 
-  expect(await screen.findByRole('heading', { name: 'Головна' })).toBeInTheDocument();
-  expect(useSessionStore.getState().isAuthenticated).toBe(true);
+  expect(vi.mocked(login).mock.lastCall?.[0]).toEqual({ email: 'admin@hotbox.test', password: 'secret-password' });
+  const button = await screen.findByRole('button', { name: 'Входимо…' });
+  await userEvent.click(button);
+  await userEvent.type(screen.getByLabelText('Пароль'), '{Enter}');
+
+  expect(button).toHaveAttribute('aria-disabled', 'true');
+  expect(login).toHaveBeenCalledOnce();
 });
 
 test('shows an example address in the empty email field', () => {

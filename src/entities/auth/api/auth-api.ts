@@ -1,19 +1,31 @@
-import { apiRequest, interceptedApiRequest, type Token } from '@/shared/api';
+import type { AxiosRequestConfig } from 'axios';
 
-import type { LoginValues } from '../model/login-schema';
-import type { AuthUser } from '../model/types';
+import type { LoginValues } from '@/entities/auth/model/schema';
+import type { AuthUser } from '@/entities/auth/model/types';
+import { apiRequest, interceptedApiRequest, type Token } from '@/shared/api';
 
 export interface AuthTokens {
   access: Token;
   refresh: Token;
 }
 
-export function login(values: LoginValues): Promise<AuthTokens> {
-  return apiRequest<AuthTokens>({ method: 'POST', url: '/auth/login', data: { user: values } });
-}
+export const login = (data: LoginValues): Promise<AuthTokens> => {
+  const config: AxiosRequestConfig = {
+    method: 'POST',
+    url: '/auth/login',
+    data: { user: data },
+  };
 
-export async function getAuthUser(): Promise<AuthUser> {
-  const { user } = await interceptedApiRequest<{ user: AuthUser }>({ method: 'GET', url: '/user/me' });
+  return apiRequest<AuthTokens>(config);
+};
+
+export const getAuthUser = async (): Promise<AuthUser> => {
+  const config: AxiosRequestConfig = {
+    method: 'GET',
+    url: '/user/me',
+  };
+
+  const { user } = await interceptedApiRequest<{ user: AuthUser }>(config);
 
   return user;
-}
+};

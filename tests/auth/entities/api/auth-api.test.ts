@@ -1,4 +1,5 @@
 import { getAuthUser, login } from '@/entities/auth/api/auth-api';
+import { Role } from '@/entities/auth/model/types';
 import { apiRequest, interceptedApiRequest } from '@/shared/api';
 
 vi.mock('@/shared/api', () => ({ apiRequest: vi.fn(), interceptedApiRequest: vi.fn() }));
@@ -12,7 +13,7 @@ test('logs in without a token, wrapping the values in user', async () => {
 });
 
 test('loads the logged in account with a token', async () => {
-  const user = { id: 1, email: 'admin@hotbox.test', role: 'ADMIN' };
+  const user = { id: 1, email: 'admin@hotbox.test', role: Role.ADMIN };
   vi.mocked(interceptedApiRequest).mockResolvedValue({ user });
 
   await expect(getAuthUser()).resolves.toEqual(user);

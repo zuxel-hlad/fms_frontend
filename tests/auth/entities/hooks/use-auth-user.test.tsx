@@ -4,11 +4,12 @@ import type { JSX, ReactNode } from 'react';
 
 import { useAuthUser } from '@/entities/auth';
 import { getAuthUser } from '@/entities/auth/api/auth-api';
+import { Role } from '@/entities/auth/model/types';
 
 vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn() }));
 
 test('returns the logged in account', async () => {
-  const user = { id: 1, email: 'admin@hotbox.test', role: 'ADMIN' as const };
+  const user = { id: 1, email: 'admin@hotbox.test', role: Role.ADMIN };
   vi.mocked(getAuthUser).mockResolvedValue(user);
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }): JSX.Element => (
@@ -19,4 +20,5 @@ test('returns the logged in account', async () => {
 
   expect(result.current.isUserLoading).toBe(true);
   await waitFor(() => expect(result.current.user).toEqual(user));
+  expect(client.getQueryData([result.current.loggedInUserQueryKey])).toEqual(user);
 });

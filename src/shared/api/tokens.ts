@@ -1,39 +1,31 @@
 import Cookies, { type CookieChangeOptions } from 'universal-cookie';
 
+import { ACCESS_TOKEN, REFRESH_TOKEN, TOKEN_EXPIRY_MARGIN_SECONDS } from '@/shared/config';
+
 import type { Token } from './types';
-
-export const ACCESS_TOKEN = 'HotboxAccessToken';
-export const REFRESH_TOKEN = 'HotboxRefreshToken';
-
-const EXPIRY_MARGIN_SECONDS = 10;
 
 const cookies = new Cookies();
 
-export function getAccessToken(): string | undefined {
-  return cookies.get<string | undefined>(ACCESS_TOKEN);
-}
+export const getAccessToken = (): string | undefined => cookies.get<string | undefined>(ACCESS_TOKEN);
 
-export function getRefreshToken(): string | undefined {
-  return cookies.get<string | undefined>(REFRESH_TOKEN);
-}
+export const getRefreshToken = (): string | undefined => cookies.get<string | undefined>(REFRESH_TOKEN);
 
-export function saveToken(name: typeof ACCESS_TOKEN | typeof REFRESH_TOKEN, { token, expiresIn }: Token): void {
-  const expires = new Date(Date.now() + (expiresIn - EXPIRY_MARGIN_SECONDS) * 1000);
+export const saveToken = (name: typeof ACCESS_TOKEN | typeof REFRESH_TOKEN, { token, expiresIn }: Token): void =>
+  cookies.set(name, token, {
+    expires: new Date(Date.now() + (expiresIn - TOKEN_EXPIRY_MARGIN_SECONDS) * 1000),
+    path: '/',
+    secure: window.location.protocol === 'https:',
+  });
 
-  cookies.set(name, token, { expires, path: '/' });
-}
+export const removeAccessToken = (): void => cookies.remove(ACCESS_TOKEN, { path: '/' });
 
-export function removeAccessToken(): void {
-  cookies.remove(ACCESS_TOKEN, { path: '/' });
-}
-
-export function removeTokens(): void {
+export const removeTokens = (): void => {
   removeAccessToken();
   cookies.remove(REFRESH_TOKEN, { path: '/' });
-}
+};
 
-export function onTokenChange(listener: (change: CookieChangeOptions) => void): () => void {
+export const onTokenChange = (listener: (change: CookieChangeOptions) => void): (() => void) => {
   cookies.addChangeListener(listener);
 
   return () => cookies.removeChangeListener(listener);
-}
+};

@@ -1,4 +1,4 @@
-import { loginSchema } from '@/entities/auth/model/login-schema';
+import { loginSchema } from '@/entities/auth/model/schema';
 
 const getMessages = (email: string, password: string): string[] =>
   loginSchema.safeParse({ email, password }).error?.issues.map((issue) => issue.message) ?? [];

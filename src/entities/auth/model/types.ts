@@ -1,4 +1,7 @@
-export type Role = 'ADMIN' | 'CLIENT';
+export enum Role {
+  ADMIN = 'ADMIN',
+  CLIENT = 'CLIENT',
+}
 
 export interface AuthUser {
   id: number;
