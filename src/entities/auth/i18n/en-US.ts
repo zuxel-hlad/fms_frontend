@@ -14,6 +14,7 @@ export default {
     noAccount: 'No account?',
     register: 'Sign up',
     passwordRequired: 'Enter your password',
+    emailTaken: 'This email is already taken',
     registerTitle: 'Sign up',
     registerSubtitle: 'Create an administrator account to manage orders and the menu.',
     firstNamePlaceholder: 'Andrii',

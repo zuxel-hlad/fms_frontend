@@ -24,7 +24,12 @@ export interface AuthUser {
 export type LoginErrorKey = 'form.emailRequired' | 'form.emailInvalid' | 'auth.passwordRequired' | 'form.minLength';
 
 export type RegisterErrorKey =
-  LoginErrorKey | 'form.firstNameRequired' | 'form.lastNameRequired' | 'form.phoneRequired' | 'form.phoneInvalid';
+  | LoginErrorKey
+  | 'form.firstNameRequired'
+  | 'form.lastNameRequired'
+  | 'form.phoneRequired'
+  | 'form.phoneInvalid'
+  | 'auth.emailTaken';
 
 export type LoginValues = z.infer<typeof loginSchema>;
 

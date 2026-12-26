@@ -2,14 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useForm, type UseFormRegister, useWatch } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, login } from '@/entities/auth/api/auth-api';
-import { loginSchema, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
-import type { LoginErrorKey, LoginValues } from '@/entities/auth/model/types';
-import { saveToken } from '@/shared/api';
-import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/shared/config';
+import { useFieldError } from '@/entities/auth/hooks/use-field-error';
+import { useStartSession } from '@/entities/auth/hooks/use-start-session';
+import { loginSchema } from '@/entities/auth/model/schema';
+import type { LoginValues } from '@/entities/auth/model/types';
 
 interface LoginState {
   register: UseFormRegister<LoginValues>;
@@ -25,7 +24,8 @@ const getApiErrorKey = (error: Error): 'auth.invalidCredentials' | 'common.unkno
 
 export function useLogin(): LoginState {
   const t = useTranslations();
-  const navigate = useNavigate();
+  const { startSession } = useStartSession();
+  const { getFieldError } = useFieldError();
   const { register, handleSubmit, formState, control } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -34,20 +34,12 @@ export function useLogin(): LoginState {
 
   const { isPending, mutate, error } = useMutation<AuthTokens, Error, LoginValues>({
     mutationFn: login,
-    onSuccess: ({ access, refresh }) => {
-      saveToken(ACCESS_TOKEN, access);
-      saveToken(REFRESH_TOKEN, refresh);
-
-      return navigate('/');
-    },
+    onSuccess: startSession,
   });
 
-  const getError = (key: string | undefined): string | undefined =>
-    key ? t(key as LoginErrorKey, { count: PASSWORD_MIN_LENGTH }) : undefined;
-
   const errors: LoginState['errors'] = {
-    email: getError(formState.errors.email?.message),
-    password: getError(formState.errors.password?.message),
+    email: getFieldError(formState.errors.email?.message),
+    password: getFieldError(formState.errors.password?.message),
   };
 
   const errorMsg = error ? t(getApiErrorKey(error)) : '';

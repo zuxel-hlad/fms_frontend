@@ -14,6 +14,7 @@ export default {
     noAccount: 'Немає акаунта?',
     register: 'Зареєструватися',
     passwordRequired: 'Введіть пароль',
+    emailTaken: 'Цей email вже зайнятий',
     registerTitle: 'Реєстрація',
     registerSubtitle: 'Створіть акаунт адміністратора, щоб керувати замовленнями та меню.',
     firstNamePlaceholder: 'Андрій',
