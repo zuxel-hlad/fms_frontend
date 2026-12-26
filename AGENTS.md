@@ -15,6 +15,7 @@ Keep this section up to date as the stack changes.
 - UI: Tailwind CSS 4, shadcn/ui on Base UI (components live in `src/shared/ui`)
 - Routing: React Router 8 (import from `react-router`, not `react-router-dom`)
 - Server data: TanStack Query, axios
+- Auth tokens: cookies via universal-cookie; the API address is `VITE_API_URL` (copy `.env.example` to `.env.local`)
 - Client state: Zustand
 - Forms: React Hook Form, validation with Zod (`@hookform/resolvers`)
 - i18n: use-intl (the core of next-intl, same API); locales `uk-UA` (default) and `en-US`, stored in localStorage
@@ -72,7 +73,7 @@ Do not name segments by what the code is: no `components`, `hooks`, `types` or `
 - Page transitions: every route is a child of `TransitionLayout` in `src/app/router.ts`, which animates it with React's `<ViewTransition>`. Do not use React Router's deprecated `viewTransition` prop or option.
 - Theme tokens (colors, radii, shadows): `src/app/styles/index.css`, light values in `:root`, dark values in `.dark`. The design's `accent` is `primary` in code; `accent` in code is the design's `accent-soft`.
 - Choice of light or dark theme: the storage key and rules are written twice, in the inline script of `index.html` (before the first paint) and in `src/shared/theme/theme-store.ts`. Change both together.
-- Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`.
+- Requests: `apiRequest` from `@/shared/api` sends no token (login, token renewal); `interceptedApiRequest` is for every method that needs authorization. Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`.
 - New text: add the key to both `uk-UA.ts` and `en-US.ts` in the slice's `i18n`. For a new slice, export its translations from `index.ts` and register them in `src/app/i18n/messages.ts`.
 - Translations live in the module they belong to: everything about authorization (show or forgot password, reset and so on) goes to `entities/auth/i18n`, even when only one component uses it, and such a component lives in `features/auth`. `shared/kit/i18n` holds only generic texts such as open, close or confirm.
 - Test: `tests/<slice>/<layer>/<same folders as in the slice>/<file>.test.ts(x)`, never inside `src`. `src/entities/user/model/user-store.ts` is tested in `tests/user/entities/model/user-store.test.ts`, `src/features/user/ui/login-form.tsx` in `tests/user/features/ui/login-form.test.tsx`. `shared` and `app` have no slices, so the path repeats `src`: `tests/shared/i18n/locale-store.test.ts`.
