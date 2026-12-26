@@ -18,8 +18,9 @@ export function ActionButton({
 }: ActionButtonProps): JSX.Element {
   return (
     <Button
+      size="action"
       className={cn(
-        'h-13 gap-2 rounded-xl text-[17px] font-semibold disabled:bg-disabled disabled:text-disabled-foreground disabled:opacity-100 aria-disabled:pointer-events-none',
+        'disabled:bg-disabled disabled:text-disabled-foreground disabled:opacity-100 aria-disabled:pointer-events-none',
         className,
       )}
       disabled={disabled || isLoading}
