@@ -19,6 +19,7 @@ Keep this section up to date as the stack changes.
 - i18n: use-intl (the core of next-intl, same API); locales `uk-UA` (default) and `en-US`, stored in localStorage
 - Tests: Vitest with React Testing Library (jsdom)
 - Code quality: ESLint, Prettier, Steiger (FSD rules), pre-commit via Husky and lint-staged
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs format check, lint, tests and build on pull requests and pushes to `main` and `dev`
 
 ## Architecture
 
@@ -64,6 +65,7 @@ Do not name segments by what the code is: no `components`, `hooks`, `types` or `
 
 - New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router.ts`.
 - shadcn/ui component: `npx shadcn@latest add <name>`, it lands in `src/shared/ui`.
+- Theme tokens (colors, radii, shadows): `src/app/styles/index.css`, light values in `:root`, dark values in `.dark`. The design's `accent` is `primary` in code; `accent` in code is the design's `accent-soft`.
 - Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`.
 - New text: add the key to both `uk-UA.ts` and `en-US.ts` in the slice's `i18n`. For a new slice, export its translations from `index.ts` and register them in `src/app/i18n/messages.ts`.
 - Test: `tests/<slice>/<layer>/<same folders as in the slice>/<file>.test.ts(x)`, never inside `src`. `src/entities/user/model/user-store.ts` is tested in `tests/user/entities/model/user-store.test.ts`, `src/features/user/ui/login-form.tsx` in `tests/user/features/ui/login-form.test.tsx`. `shared` and `app` have no slices, so the path repeats `src`: `tests/shared/i18n/locale-store.test.ts`.
