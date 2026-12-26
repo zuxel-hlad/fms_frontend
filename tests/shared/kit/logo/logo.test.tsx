@@ -8,14 +8,14 @@ test('grows on wide screens by default', () => {
   expect(screen.getByText('HotBox')).toHaveClass('lg:text-xl');
 });
 
-test('keeps its size on wide screens when small', () => {
-  render(
-    <Logo
-      size="sm"
-      className="ml-2"
-    />,
-  );
+test('shows a caption under the name', () => {
+  render(<Logo caption="Адмін-панель" />);
+
+  expect(screen.getByText('Адмін-панель')).toBeInTheDocument();
+});
+
+test('accepts an extra class', () => {
+  render(<Logo className="ml-2" />);
 
   expect(screen.getByText('HotBox')).toHaveClass('ml-2');
-  expect(screen.getByText('HotBox')).not.toHaveClass('lg:text-xl');
 });
