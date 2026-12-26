@@ -5,7 +5,7 @@ import { PasswordStrengthLevel } from '@/entities/auth';
 import { PasswordStrength } from '@/features/auth/ui/password-strength';
 
 const countFilledSegments = (container: HTMLElement): number =>
-  container.querySelectorAll('.bg-destructive, .bg-warning, .bg-success').length;
+  container.querySelectorAll('.bg-destructive, .bg-warning-line, .bg-success').length;
 
 test.each([
   [PasswordStrengthLevel.WEAK, 'Надійність: слабкий · 6 з 8 символів'],
