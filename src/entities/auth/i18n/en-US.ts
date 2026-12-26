@@ -1,0 +1,20 @@
+export default {
+  auth: {
+    logout: 'Sign out',
+    title: 'Sign in',
+    subtitle: 'Sign in to manage orders and the menu.',
+    email: 'Email',
+    emailPlaceholder: 'hotboxpizza@gmail.com',
+    password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    forgotPassword: 'Forgot password?',
+    submit: 'Sign in',
+    noAccount: 'No account?',
+    register: 'Sign up',
+    emailRequired: 'Enter your email',
+    emailInvalid: 'Invalid email',
+    passwordRequired: 'Enter your password',
+    passwordTooShort: 'At least 8 characters',
+  },
+};

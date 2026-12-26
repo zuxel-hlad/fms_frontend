@@ -30,3 +30,16 @@ test('shows the home page between the header and the footer', async () => {
   expect(screen.getByRole('button', { name: 'Натисни мене' })).toBeInTheDocument();
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 });
+
+test('shows the login page without the footer', async () => {
+  await router.navigate('/login');
+
+  render(
+    <I18nProvider>
+      <RouterProvider router={router} />
+    </I18nProvider>,
+  );
+
+  expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument();
+  expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+});

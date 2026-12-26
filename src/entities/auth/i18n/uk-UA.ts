@@ -1,0 +1,20 @@
+export default {
+  auth: {
+    logout: 'Вийти',
+    title: 'Вхід',
+    subtitle: 'Увійдіть, щоб керувати замовленнями та меню.',
+    email: 'Email',
+    emailPlaceholder: 'hotboxpizza@gmail.com',
+    password: 'Пароль',
+    showPassword: 'Показати пароль',
+    hidePassword: 'Сховати пароль',
+    forgotPassword: 'Забули пароль?',
+    submit: 'Увійти',
+    noAccount: 'Немає акаунта?',
+    register: 'Зареєструватися',
+    emailRequired: 'Введіть email',
+    emailInvalid: 'Некоректний email',
+    passwordRequired: 'Введіть пароль',
+    passwordTooShort: 'Мінімум 8 символів',
+  },
+};

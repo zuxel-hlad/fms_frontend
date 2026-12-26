@@ -7,7 +7,7 @@ import { buttonVariants } from '@/shared/ui/button';
 export function ErrorPage(): JSX.Element {
   const t = useTranslations<'error'>('error');
   const error = useRouteError();
-  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  const isNotFound = !error || (isRouteErrorResponse(error) && error.status === 404);
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4">

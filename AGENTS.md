@@ -16,6 +16,7 @@ Keep this section up to date as the stack changes.
 - Routing: React Router 8 (import from `react-router`, not `react-router-dom`)
 - Server data: TanStack Query, axios
 - Client state: Zustand
+- Forms: React Hook Form, validation with Zod (`@hookform/resolvers`)
 - i18n: use-intl (the core of next-intl, same API); locales `uk-UA` (default) and `en-US`, stored in localStorage
 - Tests: Vitest with React Testing Library (jsdom)
 - Code quality: ESLint, Prettier, Steiger (FSD rules), pre-commit via Husky and lint-staged
@@ -40,6 +41,7 @@ From top to bottom. A module may import only from layers strictly below its own.
 
 - Start in `pages`. Move code to a lower layer only when a second place needs it.
 - Do not create empty layers or slices in advance.
+- Exception to "start in `pages`": a form block such as authorization is split from the first use. `entities/<name>` holds only logic (schemas, types, hooks, API) and the block's translations; `features/<name>/ui` holds only markup; the page composes them.
 
 ### Segments
 
@@ -67,10 +69,12 @@ Do not name segments by what the code is: no `components`, `hooks`, `types` or `
 - shadcn/ui component: `npx shadcn@latest add <name>`, it lands in `src/shared/ui`.
 - Our own reusable component: its own folder `src/shared/kit/<name>/` with `<name>.tsx`, `index.ts`, its subcomponents and, when needed, `types.ts`. Export it from `src/shared/kit/index.ts`. It is built on top of `src/shared/ui`, with `size` and `variant` props where it needs them. An element that appears in the design more than once and is not specific to one place goes here; create it when the first screen needs it. Its texts: `src/shared/kit/i18n`.
 - Page layout (header, footer, `Outlet`): `src/app/layouts`, used as a parent route in `src/app/router.ts`.
+- Page transitions: every route is a child of `TransitionLayout` in `src/app/router.ts`, which animates it with React's `<ViewTransition>`. Do not use React Router's deprecated `viewTransition` prop or option.
 - Theme tokens (colors, radii, shadows): `src/app/styles/index.css`, light values in `:root`, dark values in `.dark`. The design's `accent` is `primary` in code; `accent` in code is the design's `accent-soft`.
 - Choice of light or dark theme: the storage key and rules are written twice, in the inline script of `index.html` (before the first paint) and in `src/shared/theme/theme-store.ts`. Change both together.
 - Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`.
 - New text: add the key to both `uk-UA.ts` and `en-US.ts` in the slice's `i18n`. For a new slice, export its translations from `index.ts` and register them in `src/app/i18n/messages.ts`.
+- Translations live in the module they belong to: everything about authorization (show or forgot password, reset and so on) goes to `entities/auth/i18n`, even when only one component uses it, and such a component lives in `features/auth`. `shared/kit/i18n` holds only generic texts such as open, close or confirm.
 - Test: `tests/<slice>/<layer>/<same folders as in the slice>/<file>.test.ts(x)`, never inside `src`. `src/entities/user/model/user-store.ts` is tested in `tests/user/entities/model/user-store.test.ts`, `src/features/user/ui/login-form.tsx` in `tests/user/features/ui/login-form.test.tsx`. `shared` and `app` have no slices, so the path repeats `src`: `tests/shared/i18n/locale-store.test.ts`.
 - Every component has its own test, reusable or not, including subcomponents.
 - Tests import through `@/`. A test may import an internal file of a slice directly when `index.ts` does not export it.
