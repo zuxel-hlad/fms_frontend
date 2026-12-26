@@ -1,0 +1,116 @@
+# AGENTS.md
+
+This file is maintained in English.
+
+## Communication
+
+Reply in the language the user wrote in.
+
+## Stack
+
+Keep this section up to date as the stack changes.
+
+- React 19, TypeScript, Vite
+- Architecture: Feature-Sliced Design (see Architecture)
+- UI: Tailwind CSS 4, shadcn/ui on Base UI (components live in `src/shared/ui`)
+- Routing: React Router 8 (import from `react-router`, not `react-router-dom`)
+- Server data: TanStack Query, axios
+- Client state: Zustand
+- i18n: use-intl (the core of next-intl, same API); locales `uk-UA` (default) and `en-US`, stored in localStorage
+- Tests: Vitest with React Testing Library (jsdom)
+- Code quality: ESLint, Prettier, Steiger (FSD rules), pre-commit via Husky and lint-staged
+
+## Architecture
+
+The project follows [Feature-Sliced Design](https://feature-sliced.design/) 2.1. Structure: layer → slice → segment.
+
+### Layers
+
+From top to bottom. A module may import only from layers strictly below its own.
+
+| Layer      | What goes there                                                     |
+| ---------- | ------------------------------------------------------------------- |
+| `app`      | Entry point, router, providers, global styles                       |
+| `pages`    | Full pages with their own UI, requests and state                    |
+| `widgets`  | Large self-contained UI blocks reused across pages; use sparingly   |
+| `features` | User actions reused across pages (`add-to-cart`, `login`)           |
+| `entities` | Business entities reused across pages (`user`, `product`)           |
+| `shared`   | Reusable code without business logic: UI kit, API client, utilities |
+
+- Start in `pages`. Move code to a lower layer only when a second place needs it.
+- Do not create empty layers or slices in advance.
+
+### Segments
+
+Slices in `pages`, `widgets`, `features` and `entities` are divided into segments. `app` and `shared` have no slices, only segments.
+
+- `ui`: components
+- `model`: Zustand stores, types, business logic, hooks
+- `api`: requests, response types, TanStack Query queries and mutations
+- `lib`: helpers used inside the slice
+- `config`: constants and settings
+- `i18n`: translations of the slice, one file per locale
+
+Do not name segments by what the code is: no `components`, `hooks`, `types` or `utils` folders in a slice.
+
+### Imports
+
+- Every slice has an `index.ts` with its public API. Import a slice only through it: `@/pages/home`, never `@/pages/home/ui/home-page`.
+- Use relative imports inside a slice and `@/` between slices and layers.
+- Slices on the same layer must not import each other. Compose them on a layer above. Entities that reference each other may use `@x`.
+- `shared/ui` and `shared/lib` have no `index.ts`; import the file directly: `@/shared/ui/button`.
+
+### Where to put things
+
+- New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router.ts`.
+- shadcn/ui component: `npx shadcn@latest add <name>`, it lands in `src/shared/ui`.
+- Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`.
+- New text: add the key to both `uk-UA.ts` and `en-US.ts` in the slice's `i18n`. For a new slice, export its translations from `index.ts` and register them in `src/app/i18n/messages.ts`.
+- Test: `tests/<slice>/<layer>/<same folders as in the slice>/<file>.test.ts(x)`, never inside `src`. `src/entities/user/model/user-store.ts` is tested in `tests/user/entities/model/user-store.test.ts`, `src/features/user/ui/login-form.tsx` in `tests/user/features/ui/login-form.test.tsx`. `shared` and `app` have no slices, so the path repeats `src`: `tests/shared/i18n/locale-store.test.ts`.
+- Tests import through `@/`. A test may import an internal file of a slice directly when `index.ts` does not export it.
+- Run tests with `npm test`, or `npm test -- --run` for a single pass.
+- File and folder names: kebab-case.
+
+`npm run lint` checks the layer, slice and import rules with Steiger. Fix the structure instead of disabling a rule.
+
+## Code Style
+
+These rules apply to code we write ourselves, not to generated shadcn/ui components.
+
+- Every function declares its return type explicitly. Exception: inline callbacks whose type TypeScript infers from context, such as `onClick={() => handleSelect(id)}`.
+- Components are function declarations: `export function ComponentName` or `export default function ComponentName`.
+- Hooks are named `useSomething`.
+- Hooks that accept generics are always called with explicit type arguments: `useState<number>(0)`, `useRef<HTMLDivElement>(null)`.
+- Functions inside components and hooks are arrow functions.
+
+```tsx
+export function UserCard({ user }: UserCardProps): JSX.Element {
+  const [count, setCount] = useState<number>(0);
+
+  const handleSelect = (id: string): void => {
+    setCount((prev) => prev + 1);
+    // ...
+  };
+
+  return (
+    <Button onClick={() => handleSelect(user.id)}>
+      {user.name}: {count}
+    </Button>
+  );
+}
+```
+
+## Git
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(module): description`.
+
+- `feat(module)`: new functionality. Only the branch name uses the full word: `feature/pizza-card`.
+- `fix(module)`: bug fix
+- `refactor(module)`: code change that does not alter behavior
+- `chore`: everything else, such as dependencies, configs, docs and tests; no module needed
+
+`module` is the slice name (`home`, `pizza`), or `app` / `shared` for code outside slices. The description is in English, starts with a lowercase verb (`add`, not `added`) and has no period at the end.
+
+Examples: `feat(pizza): add pizza card`, `fix(home): show translated button`, `chore: update deps`.
+
+Commits never include co-authorship: no `Co-Authored-By` or other agent signatures.
