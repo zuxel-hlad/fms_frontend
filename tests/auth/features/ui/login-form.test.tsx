@@ -68,7 +68,13 @@ test('shows errors in the current language and stays on the page', async () => {
   expect(email).toHaveAccessibleDescription('Введіть email');
   expect(password).toHaveAccessibleDescription('Введіть пароль');
 
+  await userEvent.type(password, '1234567');
+
+  expect(password).toHaveAccessibleDescription('Мінімум 8 символів');
+
   act(() => useLocaleStore.getState().setLocale('en-US'));
+
+  expect(password).toHaveAccessibleDescription('At least 8 characters');
 
   expect(email).toHaveAccessibleDescription('Enter your email');
 });

@@ -162,3 +162,11 @@ test('ends on the login page when the server rejects the session', async () => {
   expect(log).not.toHaveBeenCalled();
   interceptedInstance.defaults.adapter = adapter;
 });
+
+test('opens the registration page from the login page', async () => {
+  await openApp('/login');
+
+  await userEvent.click(await screen.findByRole('link', { name: 'Зареєструватися' }));
+
+  expect(await screen.findByRole('heading', { name: 'Реєстрація' })).toBeInTheDocument();
+});

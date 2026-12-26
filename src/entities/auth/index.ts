@@ -2,4 +2,5 @@ export { authUserQuery, LOGGED_IN_USER_QUERY_KEY, useAuthUser } from './hooks/us
 export { useLogin } from './hooks/use-login';
 export { default as authEN } from './i18n/en-US';
 export { default as authUA } from './i18n/uk-UA';
-export { Role } from './model/types';
+export { PASSWORD_MIN_LENGTH } from './model/schema';
+export { PasswordStrengthLevel, Role } from './model/types';

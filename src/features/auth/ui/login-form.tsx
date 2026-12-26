@@ -6,10 +6,11 @@ import { useTranslations } from 'use-intl';
 import { useLogin } from '@/entities/auth';
 import { ActionButton, FormField } from '@/shared/kit';
 
+import { AuthSwitch } from './auth-switch';
 import { PasswordField } from './password-field';
 
 export function LoginForm(): JSX.Element {
-  const t = useTranslations<'auth'>('auth');
+  const t = useTranslations();
   const { register, errors, errorMsg, isSubmitDisabled, isPending, onSubmit } = useLogin();
 
   return (
@@ -22,22 +23,22 @@ export function LoginForm(): JSX.Element {
         {...register('email')}
         type="email"
         autoComplete="username"
-        label={t('email')}
-        placeholder={t('emailPlaceholder')}
+        label={t('noun.email')}
+        placeholder={t('auth.emailPlaceholder')}
         icon={Mail}
         error={errors.email}
       />
       <PasswordField
         {...register('password')}
         autoComplete="current-password"
-        label={t('password')}
+        label={t('auth.password')}
         error={errors.password}
         labelAction={
           <Link
             to="/reset"
             className="rounded-sm text-accent-foreground hover:text-foreground"
           >
-            {t('forgotPassword')}
+            {t('auth.forgotPassword')}
           </Link>
         }
       />
@@ -54,17 +55,13 @@ export function LoginForm(): JSX.Element {
         disabled={isSubmitDisabled}
         isLoading={isPending}
       >
-        {t(isPending ? 'submitting' : 'submit')}
+        {t(isPending ? 'auth.submitting' : 'auth.submit')}
       </ActionButton>
-      <p className="text-center text-[15px] text-subtle-foreground">
-        {t('noAccount')}{' '}
-        <Link
-          to="/register"
-          className="rounded-sm font-bold text-accent-foreground hover:text-foreground"
-        >
-          {t('register')}
-        </Link>
-      </p>
+      <AuthSwitch
+        question={t('auth.noAccount')}
+        linkLabel={t('auth.register')}
+        to="/register"
+      />
     </form>
   );
 }

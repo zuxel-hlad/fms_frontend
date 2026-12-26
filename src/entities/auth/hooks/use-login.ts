@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, login } from '@/entities/auth/api/auth-api';
-import { type LoginErrorKey, loginSchema, type LoginValues } from '@/entities/auth/model/schema';
+import { type LoginErrorKey, loginSchema, type LoginValues, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
 import { saveToken } from '@/shared/api';
 import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/shared/config';
 
@@ -19,11 +19,11 @@ interface LoginState {
   onSubmit: () => Promise<void>;
 }
 
-const getApiErrorKey = (error: Error): 'invalidCredentials' | 'unknownError' =>
-  isAxiosError(error) && error.response?.status === 422 ? 'invalidCredentials' : 'unknownError';
+const getApiErrorKey = (error: Error): 'auth.invalidCredentials' | 'common.unknownError' =>
+  isAxiosError(error) && error.response?.status === 422 ? 'auth.invalidCredentials' : 'common.unknownError';
 
 export function useLogin(): LoginState {
-  const t = useTranslations<'auth'>('auth');
+  const t = useTranslations();
   const navigate = useNavigate();
   const { register, handleSubmit, formState, control } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -41,7 +41,8 @@ export function useLogin(): LoginState {
     },
   });
 
-  const getError = (key: string | undefined): string | undefined => (key ? t(key as LoginErrorKey) : undefined);
+  const getError = (key: string | undefined): string | undefined =>
+    key ? t(key as LoginErrorKey, { count: PASSWORD_MIN_LENGTH }) : undefined;
 
   const errors: LoginState['errors'] = {
     email: getError(formState.errors.email?.message),

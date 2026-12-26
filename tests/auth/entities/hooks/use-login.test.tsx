@@ -11,6 +11,7 @@ import { authUA, useLogin } from '@/entities/auth';
 import { login } from '@/entities/auth/api/auth-api';
 import { getRefreshToken, removeTokens } from '@/shared/api';
 import { getAccessToken } from '@/shared/api/tokens';
+import { kitUA } from '@/shared/kit';
 
 vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn() }));
 
@@ -39,7 +40,7 @@ const submit = async (): Promise<void> => {
   render(
     <IntlProvider
       locale="uk-UA"
-      messages={authUA}
+      messages={{ ...authUA, ...kitUA }}
     >
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={['/login']}>
