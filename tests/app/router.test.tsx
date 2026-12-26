@@ -15,7 +15,12 @@ import { getRefreshToken, removeTokens } from '@/shared/api';
 import { interceptedInstance } from '@/shared/api/intercepted-api-request';
 import { getAccessToken } from '@/shared/api/tokens';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn(), registerAdmin: vi.fn() }));
+vi.mock('@/entities/auth/api/auth-api', () => ({
+  getAuthUser: vi.fn(),
+  login: vi.fn(),
+  registerAdmin: vi.fn(),
+  sendResetCode: vi.fn(),
+}));
 
 const mockAccount = (role: Role): void => {
   vi.mocked(login).mockResolvedValue(tokens);
@@ -169,4 +174,12 @@ test('opens the registration page from the login page', async () => {
   await userEvent.click(await screen.findByRole('link', { name: 'Зареєструватися' }));
 
   expect(await screen.findByRole('heading', { name: 'Реєстрація' })).toBeInTheDocument();
+});
+
+test('opens the password recovery page from the login page', async () => {
+  await openApp('/login');
+
+  await userEvent.click(await screen.findByRole('link', { name: 'Забули пароль?' }));
+
+  expect(await screen.findByRole('heading', { name: 'Відновлення пароля' })).toBeInTheDocument();
 });
