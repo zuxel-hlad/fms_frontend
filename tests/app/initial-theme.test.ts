@@ -1,4 +1,4 @@
-import html from '../../index.html?raw';
+import html from '/index.html?raw';
 
 const script = new DOMParser().parseFromString(html, 'text/html').querySelector('script:not([src])')?.textContent ?? '';
 
@@ -15,7 +15,10 @@ test.each([
   [null, true, true],
   [null, false, false],
 ])('stored %s with a dark system theme %s gives dark: %s', (stored, systemIsDark, expected) => {
-  if (stored) localStorage.setItem('app-theme', stored);
+  if (stored) {
+    localStorage.setItem('app-theme', stored);
+  }
+
   vi.mocked(window.matchMedia).mockReturnValueOnce({ matches: systemIsDark } as MediaQueryList);
 
   new Function(script)();

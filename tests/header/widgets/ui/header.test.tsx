@@ -1,24 +1,43 @@
 import { render, screen } from '@testing-library/react';
+import { signIn } from '@tests/session';
 import { MemoryRouter } from 'react-router';
 import { IntlProvider } from 'use-intl';
 
+import { authUA } from '@/entities/auth';
+import { removeTokens } from '@/shared/api';
 import { kitUA } from '@/shared/kit';
 import { Header } from '@/widgets/header';
 
-test('shows the home link, language switcher and theme button', () => {
+const renderHeader = (): void => {
   render(
     <IntlProvider
       locale="uk-UA"
-      messages={kitUA}
+      messages={{ ...authUA, ...kitUA }}
     >
       <MemoryRouter>
         <Header />
       </MemoryRouter>
     </IntlProvider>,
   );
+};
+
+afterEach(() => {
+  removeTokens();
+});
+
+test('shows the home link, language switcher and theme button', () => {
+  renderHeader();
 
   expect(screen.getByRole('banner')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'HotBox' })).toHaveAttribute('href', '/');
   expect(screen.getByRole('group', { name: 'Мова' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /тему/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Вийти' })).not.toBeInTheDocument();
+});
+
+test('shows the logout button to a signed in user', () => {
+  signIn();
+  renderHeader();
+
+  expect(screen.getByRole('button', { name: 'Вийти' })).toBeInTheDocument();
 });

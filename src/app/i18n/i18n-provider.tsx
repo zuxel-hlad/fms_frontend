@@ -9,12 +9,14 @@ interface I18nProviderProps {
   children: ReactNode;
 }
 
+const applyLocale = (locale: Locale): void => {
+  document.documentElement.lang = locale;
+};
+
 export function I18nProvider({ children }: I18nProviderProps): JSX.Element {
   const locale = useLocaleStore<Locale>((state) => state.locale);
 
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
+  useEffect(() => applyLocale(locale), [locale]);
 
   return (
     <IntlProvider

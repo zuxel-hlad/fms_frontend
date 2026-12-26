@@ -2,9 +2,8 @@ import { Moon, Sun } from 'lucide-react';
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { IconButton, type IconButtonProps } from '@/shared/kit/icon-button';
 import { type Theme, useThemeStore } from '@/shared/theme';
-
-import { IconButton, type IconButtonProps } from '../icon-button';
 
 interface ThemeToggleProps {
   variant?: IconButtonProps['variant'];

@@ -27,6 +27,11 @@ export default defineConfig([
     rules: {
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
+      'arrow-body-style': ['error', 'as-needed'],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['..', '../**'], message: 'Use the @/ alias instead of a parent path.' }] },
+      ],
       '@eslint-react/rules-of-hooks': 'off',
       '@eslint-react/exhaustive-deps': 'off',
       '@eslint-react/static-components': 'off',

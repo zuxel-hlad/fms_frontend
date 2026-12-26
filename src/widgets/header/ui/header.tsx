@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import { Link } from 'react-router';
 
+import { LogoutButton } from '@/features/auth';
 import { LanguageSwitcher, Logo, ThemeToggle } from '@/shared/kit';
 
 export function Header(): JSX.Element {
@@ -14,6 +15,7 @@ export function Header(): JSX.Element {
       </Link>
       <LanguageSwitcher />
       <ThemeToggle />
+      <LogoutButton />
     </header>
   );
 }
