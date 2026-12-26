@@ -1,6 +1,7 @@
 export default {
   kit: {
     loading: 'Loading',
+    codeDigit: 'Digit {index} of {total}',
     language: 'Language',
     enableDarkTheme: 'Switch to dark theme',
     enableLightTheme: 'Switch to light theme',

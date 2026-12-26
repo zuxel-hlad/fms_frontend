@@ -52,3 +52,26 @@ test('focuses the input before the label action', async () => {
   await userEvent.tab();
   expect(screen.getByRole('link', { name: 'Допомога' })).toHaveFocus();
 });
+
+test('shows the hint only while there is no error', () => {
+  const { rerender } = render(
+    <FormField
+      label="Email"
+      icon={Mail}
+      hint="Підказка"
+    />,
+  );
+
+  expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAccessibleDescription('Підказка');
+
+  rerender(
+    <FormField
+      label="Email"
+      icon={Mail}
+      hint="Підказка"
+      error="Некоректний email"
+    />,
+  );
+
+  expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAccessibleDescription('Некоректний email');
+});

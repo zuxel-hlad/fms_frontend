@@ -10,9 +10,18 @@ export interface FormFieldProps extends Omit<ComponentProps<'input'>, 'className
   labelAction?: ReactNode;
   trailing?: ReactNode;
   error?: string;
+  hint?: ReactNode;
 }
 
-export function FormField({ label, icon: Icon, labelAction, trailing, error, ...props }: FormFieldProps): JSX.Element {
+export function FormField({
+  label,
+  icon: Icon,
+  labelAction,
+  trailing,
+  error,
+  hint,
+  ...props
+}: FormFieldProps): JSX.Element {
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -40,7 +49,7 @@ export function FormField({ label, icon: Icon, labelAction, trailing, error, ...
           {...props}
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error || hint ? errorId : undefined}
           className="h-full flex-1 rounded-none border-0 bg-transparent px-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 md:text-base dark:bg-transparent dark:disabled:bg-transparent"
         />
         {trailing}
@@ -48,8 +57,12 @@ export function FormField({ label, icon: Icon, labelAction, trailing, error, ...
       <p
         id={errorId}
         aria-live="polite"
-        className="col-span-2 flex min-h-5 items-center gap-1.5 text-[13px] text-destructive"
+        className={cn(
+          'col-span-2 flex min-h-5 items-center gap-1.5 text-[13px]',
+          error ? 'text-destructive' : 'text-muted-foreground',
+        )}
       >
+        {!error && hint}
         {error && (
           <>
             <CircleAlert

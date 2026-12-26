@@ -1,6 +1,7 @@
 export default {
   kit: {
     loading: 'Завантаження',
+    codeDigit: 'Цифра {index} з {total}',
     language: 'Мова',
     enableDarkTheme: 'Увімкнути темну тему',
     enableLightTheme: 'Увімкнути світлу тему',
