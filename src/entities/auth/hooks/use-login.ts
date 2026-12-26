@@ -6,7 +6,8 @@ import { useNavigate } from 'react-router';
 import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, login } from '@/entities/auth/api/auth-api';
-import { type LoginErrorKey, loginSchema, type LoginValues, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
+import { loginSchema, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
+import type { LoginErrorKey, LoginValues } from '@/entities/auth/model/types';
 import { saveToken } from '@/shared/api';
 import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/shared/config';
 

@@ -50,7 +50,7 @@ Slices in `pages`, `widgets`, `features` and `entities` are divided into segment
 
 - `ui`: components
 - `hooks`: the slice's hooks, one file per hook
-- `model`: Zustand stores, types, schemas, business logic. All form schemas of a slice live in one `model/schema.ts`
+- `model`: Zustand stores, types, schemas, business logic. All form schemas of a slice live in one `model/schema.ts`; types, including those inferred from the schemas, live in `model/types.ts`, not next to the schemas
 - `api`: requests and response types
 - `lib`: helpers used inside the slice
 - `config`: constants and settings

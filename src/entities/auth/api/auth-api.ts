@@ -1,7 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
 
-import type { LoginValues } from '@/entities/auth/model/schema';
-import type { AuthUser } from '@/entities/auth/model/types';
+import type { AuthUser, LoginValues } from '@/entities/auth/model/types';
 import { apiRequest, interceptedApiRequest, type Token } from '@/shared/api';
 
 export interface AuthTokens {

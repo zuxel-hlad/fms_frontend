@@ -17,6 +17,10 @@ export default {
   form: {
     emailRequired: 'Enter your email',
     emailInvalid: 'Invalid email',
+    firstNameRequired: 'Enter your first name',
+    lastNameRequired: 'Enter your last name',
+    phoneRequired: 'Enter your phone number',
+    phoneInvalid: 'Invalid phone number',
     minLength: 'At least {count} characters',
   },
 };

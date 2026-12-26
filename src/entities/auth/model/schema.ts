@@ -1,8 +1,12 @@
 import { z } from 'zod';
 
+import type { LoginErrorKey, RegisterErrorKey } from '@/entities/auth/model/types';
+
 export const PASSWORD_MIN_LENGTH = 8;
 
-export type LoginErrorKey = 'form.emailRequired' | 'form.emailInvalid' | 'auth.passwordRequired' | 'form.minLength';
+const PHONE_SEPARATORS = /[\s()-]/g;
+
+const INTERNATIONAL_PHONE = /^\+\d{8,15}$/;
 
 export const loginSchema = z.object({
   email: z.email({
@@ -13,4 +17,19 @@ export const loginSchema = z.object({
   }),
 });
 
-export type LoginValues = z.infer<typeof loginSchema>;
+const requiredName = (errorKey: RegisterErrorKey): z.ZodString =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: (): RegisterErrorKey => errorKey });
+
+export const registerSchema = loginSchema.extend({
+  firstName: requiredName('form.firstNameRequired'),
+  lastName: requiredName('form.lastNameRequired'),
+  phone: z
+    .string()
+    .overwrite((phone) => phone.replace(PHONE_SEPARATORS, ''))
+    .regex(INTERNATIONAL_PHONE, {
+      error: (issue): RegisterErrorKey => (issue.input === '' ? 'form.phoneRequired' : 'form.phoneInvalid'),
+    }),
+});

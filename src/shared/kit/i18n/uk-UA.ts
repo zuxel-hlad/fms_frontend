@@ -17,6 +17,10 @@ export default {
   form: {
     emailRequired: 'Введіть email',
     emailInvalid: 'Некоректний email',
+    firstNameRequired: 'Введіть ім’я',
+    lastNameRequired: 'Введіть прізвище',
+    phoneRequired: 'Введіть телефон',
+    phoneInvalid: 'Некоректний телефон',
     minLength: 'Мінімум {count} символів',
   },
 };
