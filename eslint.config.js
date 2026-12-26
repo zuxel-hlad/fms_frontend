@@ -27,7 +27,6 @@ export default defineConfig([
     rules: {
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
-      // Already covered by eslint-plugin-react-hooks.
       '@eslint-react/rules-of-hooks': 'off',
       '@eslint-react/exhaustive-deps': 'off',
       '@eslint-react/static-components': 'off',
@@ -40,7 +39,6 @@ export default defineConfig([
     },
   },
   {
-    // shadcn components export their style variants next to the component.
     files: ['src/shared/ui/**'],
     rules: {
       'react-refresh/only-export-components': 'off',

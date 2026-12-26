@@ -7,7 +7,7 @@ export function HomePage(): JSX.Element {
   const t = useTranslations<'home'>('home');
 
   return (
-    <main className="flex min-h-svh items-center justify-center">
+    <main className="flex flex-1 items-center justify-center">
       <Button>{t('clickMe')}</Button>
     </main>
   );

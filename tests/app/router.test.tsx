@@ -16,3 +16,17 @@ test('shows the error page for an unknown address', async () => {
 
   expect(screen.getByRole('heading', { name: 'Сторінку не знайдено' })).toBeInTheDocument();
 });
+
+test('shows the home page between the header and the footer', async () => {
+  await router.navigate('/');
+
+  render(
+    <I18nProvider>
+      <RouterProvider router={router} />
+    </I18nProvider>,
+  );
+
+  expect(screen.getByRole('banner')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Натисни мене' })).toBeInTheDocument();
+  expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+});
