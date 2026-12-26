@@ -1,31 +1,31 @@
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from 'react';
 
 import { cn } from '@/shared/lib/utils';
 
 import { LogoMark } from './logo-mark';
 
-const logoVariants = cva('inline-flex items-center gap-2 text-[17px] font-bold [&_svg]:size-8', {
-  variants: {
-    size: {
-      default: 'lg:text-xl lg:[&_svg]:size-9',
-      sm: '',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-});
-
-interface LogoProps extends VariantProps<typeof logoVariants> {
+interface LogoProps {
+  caption?: string;
   className?: string;
 }
 
-export function Logo({ size, className }: LogoProps): JSX.Element {
+export function Logo({ caption, className }: LogoProps): JSX.Element {
   return (
-    <span className={cn(logoVariants({ size }), className)}>
+    <span
+      className={cn(
+        'inline-flex items-center gap-2 text-[17px] font-bold lg:text-xl [&_svg]:size-8 lg:[&_svg]:size-9',
+        className,
+      )}
+    >
       <LogoMark />
-      HotBox
+      {caption ? (
+        <span className="flex flex-col">
+          HotBox
+          <span className="text-xs font-normal text-muted-foreground">{caption}</span>
+        </span>
+      ) : (
+        'HotBox'
+      )}
     </span>
   );
 }

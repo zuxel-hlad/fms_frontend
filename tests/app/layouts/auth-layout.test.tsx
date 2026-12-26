@@ -5,7 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { I18nProvider } from '@/app/i18n/i18n-provider';
 import { AuthLayout } from '@/app/layouts/auth-layout';
 
-test('shows the page under the header without a footer', () => {
+test('shows the page under the header without a sidebar', () => {
   const router = createMemoryRouter([
     { path: '/', Component: AuthLayout, children: [{ index: true, element: <main>Сторінка</main> }] },
   ]);
@@ -17,5 +17,5 @@ test('shows the page under the header without a footer', () => {
   );
 
   expect(screen.getByRole('main').previousElementSibling).toBe(screen.getByRole('banner'));
-  expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 });

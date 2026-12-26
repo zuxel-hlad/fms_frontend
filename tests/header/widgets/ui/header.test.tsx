@@ -8,14 +8,14 @@ import { removeTokens } from '@/shared/api';
 import { kitUA } from '@/shared/kit';
 import { Header } from '@/widgets/header';
 
-const renderHeader = (): void => {
+const renderHeader = (title?: string): void => {
   render(
     <IntlProvider
       locale="uk-UA"
       messages={{ ...authUA, ...kitUA }}
     >
       <MemoryRouter>
-        <Header />
+        <Header title={title} />
       </MemoryRouter>
     </IntlProvider>,
   );
@@ -29,7 +29,7 @@ test('shows the home link, language switcher and theme button', () => {
   renderHeader();
 
   expect(screen.getByRole('banner')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'HotBox' })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: 'HotBox' })).toHaveAttribute('href', '/orders');
   expect(screen.getByRole('group', { name: 'Мова' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /тему/ })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Вийти' })).not.toBeInTheDocument();
@@ -40,4 +40,11 @@ test('shows the logout button to a signed in user', () => {
   renderHeader();
 
   expect(screen.getByRole('button', { name: 'Вийти' })).toBeInTheDocument();
+});
+
+test('shows the page title in place of the logo on wide screens', () => {
+  renderHeader('Замовлення');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Замовлення' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'HotBox' })).toHaveClass('lg:hidden');
 });
