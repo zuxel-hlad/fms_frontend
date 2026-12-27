@@ -1,4 +1,10 @@
-import { loginSchema, newPasswordSchema, registerSchema, resetCodeSchema } from '@/entities/auth/model/schema';
+import {
+  changePasswordSchema,
+  loginSchema,
+  newPasswordSchema,
+  registerSchema,
+  resetCodeSchema,
+} from '@/entities/auth/model/schema';
 
 const getMessages = (email: string, password: string): string[] =>
   loginSchema.safeParse({ email, password }).error?.issues.map((issue) => issue.message) ?? [];
@@ -57,4 +63,15 @@ test('requires the repeated password to match', () => {
 
   expect(newPasswordSchema.safeParse({ password, confirmPassword: password }).success).toBe(true);
   expect(newPasswordSchema.safeParse({ password, confirmPassword: 'other' }).success).toBe(false);
+});
+
+const getChangeMessages = (oldPassword: string, newPassword: string, confirmPassword: string): string[] =>
+  changePasswordSchema
+    .safeParse({ oldPassword, newPassword, confirmPassword })
+    .error?.issues.map((issue) => issue.message) ?? [];
+
+test('wants a new password that differs from the current one and is repeated', () => {
+  expect(getChangeMessages('old-password', 'new-password', 'new-password')).toEqual([]);
+  expect(getChangeMessages('old-password', 'old-password', 'old-password')).toEqual(['auth.passwordSame']);
+  expect(getChangeMessages('old-password', 'new-password', 'other')).toEqual(['auth.passwordMismatch']);
 });

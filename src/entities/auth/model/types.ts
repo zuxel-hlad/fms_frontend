@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type {
+  changePasswordSchema,
   loginSchema,
   newPasswordSchema,
   registerSchema,
@@ -29,6 +30,10 @@ export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 
 export type ResetErrorKey = LoginErrorKey | 'auth.passwordMismatch';
+
+export type ChangePasswordErrorKey = ResetErrorKey | 'auth.passwordSame' | 'auth.wrongCurrentPassword';
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
 export type ResetEmailValues = z.infer<typeof resetEmailSchema>;
 

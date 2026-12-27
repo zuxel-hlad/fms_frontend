@@ -1,4 +1,5 @@
 export { AuthCard } from './ui/auth-card';
+export { ChangePasswordForm } from './ui/change-password-form';
 export { LoginForm } from './ui/login-form';
 export { LogoutButton } from './ui/logout-button';
 export { NewPasswordForm } from './ui/new-password-form';

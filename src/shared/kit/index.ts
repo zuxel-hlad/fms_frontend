@@ -9,3 +9,4 @@ export { OtpInput } from './otp-input';
 export { SectionCard } from './section-card';
 export { ThemeToggle } from './theme-toggle';
 export { showErrorToast, showSuccessToast, Toaster } from './toast';
+export { WarningNote } from './warning-note';
