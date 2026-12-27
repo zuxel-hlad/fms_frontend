@@ -9,7 +9,7 @@ import { login } from '@/entities/auth/api/auth-api';
 import { LoginForm } from '@/features/auth';
 import { useLocaleStore } from '@/shared/i18n';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn() }));
+vi.mock('@/entities/auth/api/auth-api', () => ({ login: vi.fn() }));
 
 const renderForm = (): void => {
   const router = createMemoryRouter(

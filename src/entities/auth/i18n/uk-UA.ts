@@ -1,6 +1,9 @@
 export default {
   auth: {
     logout: 'Вийти',
+    changePassword: 'Змінити пароль',
+    security: 'Безпека',
+    passwordChangeWarning: 'Після зміни пароля буде виконано вихід на всіх пристроях, зокрема з адмін-панелі.',
     title: 'Вхід',
     subtitle: 'Увійдіть, щоб керувати замовленнями та меню.',
     password: 'Пароль',

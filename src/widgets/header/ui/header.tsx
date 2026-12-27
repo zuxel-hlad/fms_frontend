@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { Link } from 'react-router';
 
-import { LogoutButton } from '@/features/auth';
+import { UserMenu } from '@/features/user';
 import { LanguageSwitcher, Logo, ThemeToggle } from '@/shared/kit';
 import { cn } from '@/shared/lib/utils';
 
@@ -31,7 +31,7 @@ export function Header({ title }: HeaderProps): JSX.Element {
         </Link>
         <LanguageSwitcher />
         <ThemeToggle />
-        <LogoutButton />
+        <UserMenu />
       </div>
     </header>
   );

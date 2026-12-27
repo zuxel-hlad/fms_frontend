@@ -1,5 +1,7 @@
 export default {
   kit: {
+    cancel: 'Cancel',
+    save: 'Save',
     loading: 'Loading',
     codeDigit: 'Digit {index} of {total}',
     language: 'Language',

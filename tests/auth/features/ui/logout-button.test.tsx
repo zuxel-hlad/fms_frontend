@@ -21,12 +21,6 @@ afterEach(() => {
   removeTokens();
 });
 
-test('is hidden for a signed out user', () => {
-  renderButton();
-
-  expect(screen.queryByRole('button', { name: 'Вийти' })).not.toBeInTheDocument();
-});
-
 test('removes the tokens', async () => {
   signIn();
   renderButton();

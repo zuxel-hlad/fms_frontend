@@ -42,7 +42,7 @@ From top to bottom. A module may import only from layers strictly below its own.
 
 - Start in `pages`. Move code to a lower layer only when a second place needs it.
 - Do not create empty layers or slices in advance.
-- Exception to "start in `pages`": a form block such as authorization is split from the first use. `entities/<name>` holds only logic (schemas, types, hooks in `hooks`, API) and the block's translations; `features/<name>/ui` holds only markup; the page composes them.
+- Exception to "start in `pages`": a form block such as authorization is split from the first use. `entities/<name>` holds only logic (schemas, types, hooks in `hooks`, API) and the block's translations; `features/<name>/ui` holds only markup; the page composes them. The profile is split the same way: `entities/user` and `features/user`, composed by `pages/profile`.
 
 ### Segments
 
@@ -67,7 +67,7 @@ Do not name segments by what the code is: no `components`, `constants`, `types` 
 
 ### Where to put things
 
-- New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router/index.ts`. An admin page goes to `src/app/router/admin-routes.ts` instead: its `handle` holds the title key and the icon, the title itself lives in `src/app/router/i18n`, and both the header and the sidebar are built from that list. If such a page crashes, `ErrorContent` replaces only the page, and the sidebar stays.
+- New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router/index.ts`. An admin page goes to `src/app/router/admin-routes.ts` instead: its `handle` holds the title key and the icon, the title itself lives in `src/app/router/i18n`, and both the header and the sidebar are built from that list. An admin page without a sidebar item (`/profile`) goes next to `...adminRoutes` in `src/app/router/index.ts`, with a `handle` that holds only the title key. If such a page crashes, `ErrorContent` replaces only the page, and the sidebar stays.
 - shadcn/ui component: `npx shadcn@latest add <name>`, it lands in `src/shared/ui`.
 - Our own reusable component: its own folder `src/shared/kit/<name>/` with `<name>.tsx`, `index.ts`, its subcomponents and, when needed, `types.ts`. Export it from `src/shared/kit/index.ts`. It is built on top of `src/shared/ui`, with `size` and `variant` props where it needs them. An element that appears in the design more than once and is not specific to one place goes here; create it when the first screen needs it. Its texts: `src/shared/kit/i18n`.
 - Page layout (sidebar, header, `Outlet`): `src/app/layouts`, used as a parent route in `src/app/router/index.ts`. Pages do not render `Header`.

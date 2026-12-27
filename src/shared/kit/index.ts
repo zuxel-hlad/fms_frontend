@@ -6,4 +6,5 @@ export { IconButton, type IconButtonProps } from './icon-button';
 export { LanguageSwitcher } from './language-switcher';
 export { Logo } from './logo';
 export { OtpInput } from './otp-input';
+export { SectionCard } from './section-card';
 export { ThemeToggle } from './theme-toggle';

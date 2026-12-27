@@ -75,3 +75,10 @@ test('shows the hint only while there is no error', () => {
 
   expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAccessibleDescription('Некоректний email');
 });
+
+test('works without an icon', () => {
+  const { container } = render(<FormField label="Email" />);
+
+  expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
+  expect(container.querySelector('svg')).not.toBeInTheDocument();
+});

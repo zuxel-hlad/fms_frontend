@@ -1,5 +1,7 @@
 export default {
   kit: {
+    cancel: 'Скасувати',
+    save: 'Зберегти',
     loading: 'Завантаження',
     codeDigit: 'Цифра {index} з {total}',
     language: 'Мова',

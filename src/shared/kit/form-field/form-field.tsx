@@ -6,7 +6,7 @@ import { Input } from '@/shared/ui/input';
 
 export interface FormFieldProps extends Omit<ComponentProps<'input'>, 'className' | 'id'> {
   label: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   labelAction?: ReactNode;
   trailing?: ReactNode;
   error?: string;
@@ -41,10 +41,12 @@ export function FormField({
             : 'border-border focus-within:border-ring focus-within:ring-ring not-focus-within:hover:border-input',
         )}
       >
-        <Icon
-          aria-hidden="true"
-          className="size-4.5 shrink-0 text-muted-foreground"
-        />
+        {Icon && (
+          <Icon
+            aria-hidden="true"
+            className="size-4.5 shrink-0 text-muted-foreground"
+          />
+        )}
         <Input
           {...props}
           id={id}

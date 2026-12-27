@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
-import { getAuthUser } from '@/entities/auth/api/auth-api';
-import type { AuthUser } from '@/entities/auth/model/types';
+import { getAuthUser } from '@/entities/user/api/user-api';
+import type { AuthUser } from '@/entities/user/model/types';
 
 export const LOGGED_IN_USER_QUERY_KEY = 'loggedInUser';
 

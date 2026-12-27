@@ -4,7 +4,7 @@ import { signIn } from '@tests/session';
 import { TokenProvider } from '@/app/auth/token-provider';
 import { queryClient } from '@/app/query-client';
 import { router } from '@/app/router';
-import { LOGGED_IN_USER_QUERY_KEY } from '@/entities/auth';
+import { LOGGED_IN_USER_QUERY_KEY } from '@/entities/user';
 import { removeTokens } from '@/shared/api';
 import { getAccessToken } from '@/shared/api/tokens';
 import { REFRESH_TOKEN } from '@/shared/config';

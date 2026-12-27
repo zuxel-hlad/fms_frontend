@@ -7,11 +7,15 @@ import { MainLayout } from '@/app/layouts/main-layout';
 import { TransitionLayout } from '@/app/layouts/transition-layout';
 import { ErrorContent, ErrorPage } from '@/pages/error';
 import { LoginPage } from '@/pages/login';
+import { ProfilePage } from '@/pages/profile';
 import { RegisterPage } from '@/pages/register';
 import { ResetPage } from '@/pages/reset';
 import { SessionExpiredPage } from '@/pages/session-expired';
 
 import { adminRoutes } from './admin-routes';
+import type { PageHandle } from './types';
+
+const profileHandle: PageHandle = { titleKey: 'profile.title' };
 
 const redirectToOrders = (): Response => replace('/orders');
 
@@ -28,7 +32,10 @@ export const router = createBrowserRouter([
         ErrorBoundary: ErrorPage,
         children: [
           { index: true, loader: redirectToOrders },
-          { ErrorBoundary: ErrorContent, children: adminRoutes },
+          {
+            ErrorBoundary: ErrorContent,
+            children: [...adminRoutes, { path: '/profile', Component: ProfilePage, handle: profileHandle }],
+          },
         ],
       },
       {

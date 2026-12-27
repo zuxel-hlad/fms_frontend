@@ -1,7 +1,7 @@
 import { data, redirect } from 'react-router';
 
 import { queryClient } from '@/app/query-client';
-import { authUserQuery, Role } from '@/entities/auth';
+import { authUserQuery, Role } from '@/entities/user';
 import { getRefreshToken } from '@/shared/api';
 
 const requireSession = (): void => {

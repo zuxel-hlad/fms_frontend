@@ -1,14 +1,8 @@
 import type { AxiosRequestConfig } from 'axios';
 
-import {
-  type AuthUser,
-  type LoginValues,
-  type RegisterValues,
-  type ResetEmailValues,
-  type ResetPasswordValues,
-  Role,
-} from '@/entities/auth/model/types';
-import { apiRequest, interceptedApiRequest, type Token } from '@/shared/api';
+import type { LoginValues, RegisterValues, ResetEmailValues, ResetPasswordValues } from '@/entities/auth/model/types';
+import { Role } from '@/entities/user/@x/auth';
+import { apiRequest, type Token } from '@/shared/api';
 
 export interface AuthTokens {
   access: Token;
@@ -53,15 +47,4 @@ export const resetPassword = (data: ResetPasswordValues): Promise<AuthTokens> =>
   };
 
   return apiRequest<AuthTokens>(config);
-};
-
-export const getAuthUser = async (): Promise<AuthUser> => {
-  const config: AxiosRequestConfig = {
-    method: 'GET',
-    url: '/user/me',
-  };
-
-  const { user } = await interceptedApiRequest<{ user: AuthUser }>(config);
-
-  return user;
 };

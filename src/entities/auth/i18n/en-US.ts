@@ -1,6 +1,9 @@
 export default {
   auth: {
     logout: 'Sign out',
+    changePassword: 'Change password',
+    security: 'Security',
+    passwordChangeWarning: 'Changing the password signs you out on all devices, including the admin panel.',
     title: 'Sign in',
     subtitle: 'Sign in to manage orders and the menu.',
     password: 'Password',
