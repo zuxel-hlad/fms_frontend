@@ -12,7 +12,7 @@ import { PasswordField } from './password-field';
 
 export function LoginForm(): JSX.Element {
   const t = useTranslations();
-  const { register, errors, errorMsg, isSubmitDisabled, isPending, onSubmit } = useLogin();
+  const { register, errors, hints, errorMsg, isSubmitDisabled, isPending, onSubmit } = useLogin();
 
   return (
     <form
@@ -34,6 +34,7 @@ export function LoginForm(): JSX.Element {
         autoComplete="current-password"
         label={t('auth.password')}
         error={errors.password}
+        hint={hints.password}
         labelAction={
           <Link
             to="/reset"

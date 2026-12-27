@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, resetPassword } from '@/entities/auth/api/auth-api';
 import { useStartSession } from '@/entities/auth/hooks/use-start-session';
+import { isPasswordTooShort } from '@/entities/auth/model/password-strength';
 import { newPasswordSchema, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
 import type { NewPasswordValues } from '@/entities/auth/model/types';
 import { useFieldError } from '@/shared/i18n';
@@ -57,7 +58,6 @@ export function useNewPasswordForm({ email, code, onCodeRejected }: NewPasswordF
   });
 
   const isConfirmPasswordWrong = !password.startsWith(confirmPassword);
-  const isPasswordTooShort = password.length > 0 && password.length < PASSWORD_MIN_LENGTH;
   const isPasswordConfirmed = confirmPassword.length > 0 && confirmPassword === password;
 
   const submittedErrorKey = formState.errors.confirmPassword?.message;
@@ -69,7 +69,7 @@ export function useNewPasswordForm({ email, code, onCodeRejected }: NewPasswordF
   };
 
   const hints: NewPasswordFormState['hints'] = {
-    password: isPasswordTooShort ? t('form.minLength', { count: PASSWORD_MIN_LENGTH }) : undefined,
+    password: isPasswordTooShort(password) ? t('form.minLength', { count: PASSWORD_MIN_LENGTH }) : undefined,
     confirmPassword: isPasswordConfirmed ? t('auth.passwordsMatch') : undefined,
   };
 

@@ -14,6 +14,7 @@ export function PasswordField(props: PasswordFieldProps): JSX.Element {
     <FormField
       {...props}
       type={isVisible ? 'text' : 'password'}
+      placeholder="********"
       spellCheck={false}
       autoCapitalize="none"
       icon={Lock}

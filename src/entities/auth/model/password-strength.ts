@@ -8,9 +8,12 @@ const hasLettersAndDigits = (password: string): boolean => /\p{L}/u.test(passwor
 const hasSymbolOrIsLong = (password: string): boolean =>
   /[^\p{L}\d\s]/u.test(password) || password.length >= LONG_PASSWORD_LENGTH;
 
+export const isPasswordTooShort = (password: string): boolean =>
+  password.length > 0 && password.length < PASSWORD_MIN_LENGTH;
+
 export const getPasswordStrength = (password: string): PasswordStrengthLevel => {
   if (!password) return PasswordStrengthLevel.EMPTY;
-  if (password.length < PASSWORD_MIN_LENGTH) return PasswordStrengthLevel.WEAK;
+  if (isPasswordTooShort(password)) return PasswordStrengthLevel.WEAK;
 
   return PasswordStrengthLevel.FAIR + Number(hasLettersAndDigits(password)) + Number(hasSymbolOrIsLong(password));
 };

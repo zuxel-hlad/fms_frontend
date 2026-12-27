@@ -79,6 +79,18 @@ test('shows errors in the current language and stays on the page', async () => {
   expect(email).toHaveAccessibleDescription('Enter your email');
 });
 
+test('asks for more characters only while the password is too short', async () => {
+  renderForm();
+  const password = screen.getByLabelText('Пароль');
+  expect(password).not.toHaveAccessibleDescription();
+
+  await userEvent.type(password, '1234567');
+  expect(password).toHaveAccessibleDescription('Мінімум 8 символів');
+
+  await userEvent.type(password, '8');
+  expect(password).not.toHaveAccessibleDescription();
+});
+
 test('sends the values once and shows the progress while waiting for the answer', async () => {
   vi.mocked(login).mockReturnValue(new Promise(() => {}));
   renderForm();

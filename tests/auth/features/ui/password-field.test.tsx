@@ -13,6 +13,7 @@ test('shows and hides the password', async () => {
   const input = screen.getByLabelText('Пароль');
 
   expect(input).toHaveAttribute('type', 'password');
+  expect(input).toHaveAttribute('placeholder', '********');
 
   await userEvent.click(screen.getByRole('button', { name: 'Показати пароль' }));
   expect(input).toHaveAttribute('type', 'text');
