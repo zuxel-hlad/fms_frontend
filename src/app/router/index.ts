@@ -5,6 +5,7 @@ import { AuthLayout } from '@/app/layouts/auth-layout';
 import { LoadingScreen } from '@/app/layouts/loading-screen';
 import { MainLayout } from '@/app/layouts/main-layout';
 import { TransitionLayout } from '@/app/layouts/transition-layout';
+import { ChangePasswordPage } from '@/pages/change-password';
 import { ErrorContent, ErrorPage } from '@/pages/error';
 import { LoginPage } from '@/pages/login';
 import { ProfilePage } from '@/pages/profile';
@@ -37,6 +38,12 @@ export const router = createBrowserRouter([
             children: [...adminRoutes, { path: '/profile', Component: ProfilePage, handle: profileHandle }],
           },
         ],
+      },
+      {
+        Component: AuthLayout,
+        middleware: [requireAdmin],
+        ErrorBoundary: ErrorPage,
+        children: [{ path: '/profile/password', Component: ChangePasswordPage }],
       },
       {
         Component: AuthLayout,

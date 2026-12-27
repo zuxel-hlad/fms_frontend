@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { LoginErrorKey, ResetErrorKey } from '@/entities/auth/model/types';
+import type { ChangePasswordErrorKey, LoginErrorKey, ResetErrorKey } from '@/entities/auth/model/types';
 import { personalDataSchema } from '@/entities/user/@x/auth';
 
 export const PASSWORD_MIN_LENGTH = 8;
@@ -27,4 +27,19 @@ export const newPasswordSchema = z
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     path: ['confirmPassword'],
     error: (): ResetErrorKey => 'auth.passwordMismatch',
+  });
+
+export const changePasswordSchema = z
+  .object({
+    oldPassword: loginSchema.shape.password,
+    newPassword: loginSchema.shape.password,
+    confirmPassword: z.string(),
+  })
+  .refine(({ oldPassword, newPassword }) => oldPassword !== newPassword, {
+    path: ['newPassword'],
+    error: (): ChangePasswordErrorKey => 'auth.passwordSame',
+  })
+  .refine(({ newPassword, confirmPassword }) => newPassword === confirmPassword, {
+    path: ['confirmPassword'],
+    error: (): ChangePasswordErrorKey => 'auth.passwordMismatch',
   });

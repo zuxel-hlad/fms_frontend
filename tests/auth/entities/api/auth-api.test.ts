@@ -1,8 +1,8 @@
-import { login, registerAdmin, resetPassword, sendResetCode } from '@/entities/auth/api/auth-api';
+import { changePassword, login, registerAdmin, resetPassword, sendResetCode } from '@/entities/auth/api/auth-api';
 import { Role } from '@/entities/user';
-import { apiRequest } from '@/shared/api';
+import { apiRequest, interceptedApiRequest } from '@/shared/api';
 
-vi.mock('@/shared/api', () => ({ apiRequest: vi.fn() }));
+vi.mock('@/shared/api', () => ({ apiRequest: vi.fn(), interceptedApiRequest: vi.fn() }));
 
 test('logs in without a token, wrapping the values in user', async () => {
   const values = { email: 'admin@hotbox.test', password: 'secret-password' };
@@ -44,4 +44,14 @@ test('resets the password with the code', async () => {
   await resetPassword(data);
 
   expect(apiRequest).toHaveBeenCalledWith({ method: 'POST', url: '/auth/password/reset/verify-otp', data });
+});
+
+test('changes the password with a token and without the repeated one', async () => {
+  await changePassword({ oldPassword: 'old-password', newPassword: 'new-password', confirmPassword: 'new-password' });
+
+  expect(interceptedApiRequest).toHaveBeenCalledWith({
+    method: 'PUT',
+    url: '/auth/password/change',
+    data: { password: { oldPassword: 'old-password', newPassword: 'new-password' } },
+  });
 });

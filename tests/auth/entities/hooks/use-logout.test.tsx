@@ -19,3 +19,13 @@ test('removes the tokens and opens the login page', () => {
   expect(getRefreshToken()).toBeUndefined();
   expect(result.current.location.pathname).toBe('/login');
 });
+
+test('opens the password recovery page when asked to', () => {
+  signIn();
+  const { result } = renderHook(() => ({ ...useLogout('/reset'), location: useLocation() }), { wrapper: Wrapper });
+
+  act(() => result.current.logout());
+
+  expect(getRefreshToken()).toBeUndefined();
+  expect(result.current.location.pathname).toBe('/reset');
+});

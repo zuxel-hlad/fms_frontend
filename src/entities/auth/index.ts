@@ -1,3 +1,4 @@
+export { useChangePasswordForm } from './hooks/use-change-password-form';
 export { useLogin } from './hooks/use-login';
 export { useLogout } from './hooks/use-logout';
 export { useNewPasswordForm } from './hooks/use-new-password-form';

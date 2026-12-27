@@ -1,8 +1,14 @@
 import type { AxiosRequestConfig } from 'axios';
 
-import type { LoginValues, RegisterValues, ResetEmailValues, ResetPasswordValues } from '@/entities/auth/model/types';
+import type {
+  ChangePasswordValues,
+  LoginValues,
+  RegisterValues,
+  ResetEmailValues,
+  ResetPasswordValues,
+} from '@/entities/auth/model/types';
 import { Role } from '@/entities/user/@x/auth';
-import { apiRequest, type Token } from '@/shared/api';
+import { apiRequest, interceptedApiRequest, type Token } from '@/shared/api';
 
 export interface AuthTokens {
   access: Token;
@@ -47,4 +53,14 @@ export const resetPassword = (data: ResetPasswordValues): Promise<AuthTokens> =>
   };
 
   return apiRequest<AuthTokens>(config);
+};
+
+export const changePassword = ({ oldPassword, newPassword }: ChangePasswordValues): Promise<AuthTokens> => {
+  const config: AxiosRequestConfig = {
+    method: 'PUT',
+    url: '/auth/password/change',
+    data: { password: { oldPassword, newPassword } },
+  };
+
+  return interceptedApiRequest<AuthTokens>(config);
 };

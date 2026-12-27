@@ -6,12 +6,12 @@ interface LogoutState {
   logout: () => void;
 }
 
-export function useLogout(): LogoutState {
+export function useLogout(path: '/login' | '/reset' = '/login'): LogoutState {
   const navigate = useNavigate();
 
   const logout = (): void => {
     removeTokens();
-    void navigate('/login');
+    void navigate(path);
   };
 
   return { logout };

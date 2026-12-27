@@ -9,7 +9,7 @@ import { TokenProvider } from '@/app/auth/token-provider';
 import { I18nProvider } from '@/app/i18n/i18n-provider';
 import { queryClient } from '@/app/query-client';
 import { router } from '@/app/router';
-import { login } from '@/entities/auth/api/auth-api';
+import { changePassword, login } from '@/entities/auth/api/auth-api';
 import { Role } from '@/entities/user';
 import { getAuthUser } from '@/entities/user/api/user-api';
 import { ExtrasPage } from '@/pages/extras';
@@ -24,6 +24,7 @@ vi.mock('@/entities/auth/api/auth-api', () => ({
   login: vi.fn(),
   registerAdmin: vi.fn(),
   sendResetCode: vi.fn(),
+  changePassword: vi.fn(),
 }));
 
 vi.mock('@/pages/extras', { spy: true });
@@ -64,6 +65,13 @@ const findExpiredHeading = (): Promise<HTMLElement> => screen.findByRole('headin
 
 const findLoginHeading = (): Promise<HTMLElement> => screen.findByRole('heading', { name: 'Вхід' });
 
+const recordPaths = (): string[] => {
+  const paths: string[] = [];
+  onTestFinished(router.subscribe(({ location }) => paths.push(location.pathname)));
+
+  return paths;
+};
+
 afterEach(() => {
   act(() => removeTokens());
   queryClient.clear();
@@ -103,14 +111,12 @@ test('lets an admin in and closes the home page again after logout', async () =>
   await submitForm();
   expect(await findHomeHeading()).toBeInTheDocument();
 
-  const visitedPaths: string[] = [];
-  const unsubscribe = router.subscribe(({ location }) => visitedPaths.push(location.pathname));
+  const visitedPaths = recordPaths();
 
   await userEvent.click(screen.getByRole('button', { name: 'Меню користувача' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Вийти' }));
 
   expect(await findLoginHeading()).toBeInTheDocument();
-  unsubscribe();
   expect(visitedPaths).not.toContain('/session-expired');
   expect(getAccessToken()).toBeUndefined();
   expect(router.state.location.pathname).toBe('/login');
@@ -288,13 +294,73 @@ test('logs out from the profile without asking for the account again', async () 
   expect(await screen.findByRole('heading', { name: 'Марія Савчук' })).toBeInTheDocument();
 
   const callsBefore = vi.mocked(getAuthUser).mock.calls.length;
-  const visitedPaths: string[] = [];
-  const unsubscribe = router.subscribe(({ location }) => visitedPaths.push(location.pathname));
+  const visitedPaths = recordPaths();
 
   await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Вийти' }));
 
   expect(await findLoginHeading()).toBeInTheDocument();
-  unsubscribe();
   expect(visitedPaths).not.toContain('/session-expired');
   expect(getAuthUser).toHaveBeenCalledTimes(callsBefore);
+});
+
+test('opens the password change from the profile without the sidebar', async () => {
+  mockAccount(Role.ADMIN);
+  signIn();
+  await openApp('/profile');
+
+  await userEvent.click(await screen.findByRole('link', { name: 'Змінити пароль' }));
+
+  expect(await screen.findByRole('heading', { name: 'Зміна пароля' })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/profile/password');
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+});
+
+test('keeps a guest away from the password change', async () => {
+  await openApp('/profile/password');
+
+  expect(await findLoginHeading()).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/login');
+});
+
+test('forgets the typed passwords after going back to the profile', async () => {
+  mockAccount(Role.ADMIN);
+  signIn();
+  await openApp('/profile/password');
+  await userEvent.type(await screen.findByLabelText('Поточний пароль'), 'secret-password');
+
+  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Профіль' }));
+  await userEvent.click(await screen.findByRole('link', { name: 'Змінити пароль' }));
+
+  expect(await screen.findByLabelText('Поточний пароль')).toHaveValue('');
+});
+
+test('opens the password recovery from the password change without ending on the expired session', async () => {
+  mockAccount(Role.ADMIN);
+  signIn();
+  await openApp('/profile/password');
+  const forgot = await screen.findByRole('button', { name: 'Забули поточний пароль?' });
+  const visitedPaths = recordPaths();
+
+  await userEvent.click(forgot);
+
+  expect(await screen.findByRole('heading', { name: 'Відновлення пароля' })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/reset');
+  expect(visitedPaths).not.toContain('/session-expired');
+});
+
+test('opens the login page after the password is changed', async () => {
+  mockAccount(Role.ADMIN);
+  vi.mocked(changePassword).mockResolvedValue(tokens);
+  signIn();
+  await openApp('/profile/password');
+  await userEvent.type(await screen.findByLabelText('Поточний пароль'), 'old-password');
+  await userEvent.type(screen.getByLabelText('Новий пароль'), 'new-password');
+  await userEvent.type(screen.getByLabelText('Повторіть новий пароль'), 'new-password');
+  const visitedPaths = recordPaths();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Змінити пароль' }));
+
+  expect(await findLoginHeading()).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/login');
+  expect(visitedPaths).not.toContain('/session-expired');
 });
