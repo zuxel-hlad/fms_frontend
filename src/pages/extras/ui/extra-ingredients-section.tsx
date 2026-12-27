@@ -3,13 +3,12 @@ import { type JSX, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { type ExtraIngredient, useExtraIngredients } from '@/entities/extra-ingredient';
-import { ActionButton } from '@/shared/kit';
+import { ActionButton, ListMessage } from '@/shared/kit';
 
 import { AddExtraIngredientButton } from './add-extra-ingredient-button';
 import { DeleteExtraIngredientDialog } from './delete-extra-ingredient-dialog';
 import { ExtraIngredientFormDialog } from './extra-ingredient-form-dialog';
 import { ExtraIngredientRow } from './extra-ingredient-row';
-import { ExtraIngredientsMessage } from './extra-ingredients-message';
 import { ExtraIngredientsSkeleton } from './extra-ingredients-skeleton';
 import { ExtraIngredientsTable } from './extra-ingredients-table';
 
@@ -65,21 +64,21 @@ export function ExtraIngredientsSection(): JSX.Element {
       )}
       {isListLoading && <ExtraIngredientsSkeleton />}
       {isExtraIngredientsFailed && (
-        <ExtraIngredientsMessage
+        <ListMessage
           Icon={CircleAlert}
           title={t('extraIngredient.loadFailed')}
         >
           <ActionButton onClick={reloadExtraIngredients}>{t('kit.retry')}</ActionButton>
-        </ExtraIngredientsMessage>
+        </ListMessage>
       )}
       {isListEmpty && (
-        <ExtraIngredientsMessage
+        <ListMessage
           Icon={Leaf}
           title={t('extraIngredient.empty')}
           text={t('extraIngredient.emptyText')}
         >
           {addButton}
-        </ExtraIngredientsMessage>
+        </ListMessage>
       )}
       {isListFilled && (
         <ExtraIngredientsTable>

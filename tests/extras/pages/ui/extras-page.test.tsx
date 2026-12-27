@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { bacon, renderWithProviders } from '@tests/extra-ingredient/fixtures';
+import { bacon } from '@tests/extra-ingredient/fixtures';
+import { renderWithProviders } from '@tests/providers';
 
 import { ExtrasPage } from '@/pages/extras';
 

@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { bacon, createResponseError, olives, renderWithProviders } from '@tests/extra-ingredient/fixtures';
+import { bacon, olives } from '@tests/extra-ingredient/fixtures';
+import { createResponseError, renderWithProviders } from '@tests/providers';
 
 import type { ExtraIngredient } from '@/entities/extra-ingredient';
 import {

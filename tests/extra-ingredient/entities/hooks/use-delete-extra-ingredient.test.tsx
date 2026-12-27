@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createResponseError, renderWithProviders } from '@tests/extra-ingredient/fixtures';
+import { createResponseError, renderWithProviders } from '@tests/providers';
 import { signIn } from '@tests/session';
 import type { JSX } from 'react';
 

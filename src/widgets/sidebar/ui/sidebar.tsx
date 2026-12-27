@@ -31,7 +31,7 @@ export function Sidebar({ items }: SidebarProps): JSX.Element {
           <NavLink
             key={to}
             to={to}
-            className="flex min-w-24 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground -outline-offset-2 aria-[current=page]:text-sidebar-accent-foreground lg:h-11 lg:min-w-0 lg:flex-none lg:flex-row lg:justify-start lg:gap-2.5 lg:rounded-lg lg:px-3 lg:text-[15px] lg:text-sidebar-foreground lg:aria-[current=page]:bg-sidebar-accent"
+            className="flex min-w-20 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground -outline-offset-2 aria-[current=page]:text-sidebar-accent-foreground lg:h-11 lg:min-w-0 lg:flex-none lg:flex-row lg:justify-start lg:gap-2.5 lg:rounded-lg lg:px-3 lg:text-[15px] lg:text-sidebar-foreground lg:aria-[current=page]:bg-sidebar-accent"
           >
             <Icon
               aria-hidden

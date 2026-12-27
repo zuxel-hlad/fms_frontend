@@ -1,4 +1,4 @@
-import { createResponseError } from '@tests/extra-ingredient/fixtures';
+import { createResponseError } from '@tests/providers';
 
 import {
   isExtraIngredientDuplicate,
