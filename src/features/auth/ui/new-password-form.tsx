@@ -49,7 +49,7 @@ export function NewPasswordForm({ email, code, onCodeRejected }: NewPasswordForm
         disabled={isSubmitDisabled}
         isLoading={isPending}
       >
-        {t(isPending ? 'auth.savingPassword' : 'auth.savePassword')}
+        {t(isPending ? 'kit.saving' : 'auth.savePassword')}
       </ActionButton>
       <AuthSwitch
         question={t('auth.rememberedPassword')}
