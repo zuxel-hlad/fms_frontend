@@ -11,6 +11,8 @@ test('shows the initials, the name and the contacts as links', () => {
         <AdminRow
           admin={olena}
           isCurrentUser={false}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
         />
       </tbody>
     </table>,

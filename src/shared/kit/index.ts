@@ -1,4 +1,5 @@
 export { ActionButton } from './action-button';
+export { AddButton } from './add-button';
 export { ColumnHead } from './column-head';
 export { ConfirmDialog } from './confirm-dialog';
 export { FormField, type FormFieldProps } from './form-field';
@@ -11,6 +12,7 @@ export { Logo } from './logo';
 export { Modal } from './modal';
 export { OtpInput } from './otp-input';
 export { Pagination } from './pagination';
+export { EditDeleteItems, RowMenu } from './row-menu';
 export { SectionCard } from './section-card';
 export { SkeletonBar } from './skeleton-bar';
 export { ThemeToggle } from './theme-toggle';

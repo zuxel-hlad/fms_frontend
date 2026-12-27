@@ -34,8 +34,11 @@ export function AdminsSkeleton(): JSX.Element {
               <TableCell className="hidden md:table-cell">
                 <SkeletonBar className="w-44" />
               </TableCell>
-              <TableCell className="hidden pr-4 md:table-cell">
+              <TableCell className="hidden md:table-cell">
                 <SkeletonBar className="w-28" />
+              </TableCell>
+              <TableCell>
+                <SkeletonBar className="mx-auto w-5" />
               </TableCell>
             </TableRow>
           ))}

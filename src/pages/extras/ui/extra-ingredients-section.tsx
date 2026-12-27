@@ -3,9 +3,8 @@ import { type JSX, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { type ExtraIngredient, useExtraIngredients } from '@/entities/extra-ingredient';
-import { ActionButton, ListMessage } from '@/shared/kit';
+import { ActionButton, AddButton, ListMessage } from '@/shared/kit';
 
-import { AddExtraIngredientButton } from './add-extra-ingredient-button';
 import { DeleteExtraIngredientDialog } from './delete-extra-ingredient-dialog';
 import { ExtraIngredientFormDialog } from './extra-ingredient-form-dialog';
 import { ExtraIngredientRow } from './extra-ingredient-row';
@@ -46,10 +45,12 @@ export function ExtraIngredientsSection(): JSX.Element {
   };
 
   const addButton = (
-    <AddExtraIngredientButton
+    <AddButton
       ref={addButtonRef}
       onClick={openCreateForm}
-    />
+    >
+      {t('extraIngredient.add')}
+    </AddButton>
   );
 
   return (

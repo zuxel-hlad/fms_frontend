@@ -1,17 +1,24 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPagedAdmins, olena } from '@tests/admin/fixtures';
 import { renderWithProviders } from '@tests/providers';
-import { admin } from '@tests/session';
+import { admin, tokens } from '@tests/session';
 
 import type { Admin } from '@/entities/admin';
-import { getAdmins } from '@/entities/admin/api/admin-api';
+import { deleteAdmin, getAdmins } from '@/entities/admin/api/admin-api';
+import { registerAdmin } from '@/entities/auth/api/auth-api';
+import { updatePersonalData } from '@/entities/user/api/user-api';
 import { AdminsSection } from '@/pages/admins/ui/admins-section';
 import type { PagedData } from '@/shared/api';
 
-vi.mock('@/entities/admin/api/admin-api', () => ({ getAdmins: vi.fn() }));
+vi.mock('@/entities/admin/api/admin-api', () => ({ getAdmins: vi.fn(), deleteAdmin: vi.fn() }));
 
-vi.mock('@/entities/user/api/user-api', () => ({ getAuthUser: vi.fn(() => Promise.resolve(admin)) }));
+vi.mock('@/entities/auth/api/auth-api', () => ({ registerAdmin: vi.fn() }));
+
+vi.mock('@/entities/user/api/user-api', () => ({
+  getAuthUser: vi.fn(() => Promise.resolve(admin)),
+  updatePersonalData: vi.fn(),
+}));
 
 beforeEach(() => {
   vi.mocked(getAdmins).mockReset();
@@ -70,4 +77,73 @@ test('opens the last page instead of a missing one', async () => {
 
   expect(await findRow(/Марія Савчук/)).toBeInTheDocument();
   expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('2');
+});
+
+const chooseAction = async (name: string, action: string): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: `Дії з адміністратором «${name}»` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: action }));
+};
+
+const getAddButton = (): HTMLElement => screen.getByRole('button', { name: 'Додати адміністратора' });
+
+const expectDialogClosed = (role: 'dialog' | 'alertdialog'): Promise<void> =>
+  waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument());
+
+test('shows a new administrator on the first page', async () => {
+  vi.mocked(registerAdmin).mockResolvedValue(tokens);
+  vi.mocked(getAdmins).mockImplementation(({ page }) =>
+    Promise.resolve(createPagedAdmins(page === 1 ? [olena] : [admin], page, 9)),
+  );
+  renderWithProviders(<AdminsSection />, '/admins?page=2');
+  await findRow(/Марія Савчук/);
+
+  await userEvent.click(getAddButton());
+  await userEvent.type(await screen.findByLabelText('Ім’я'), 'Олена');
+  await userEvent.type(screen.getByLabelText('Прізвище'), 'Коваль');
+  await userEvent.type(screen.getByLabelText('Email'), olena.email);
+  await userEvent.type(screen.getByLabelText('Телефон'), olena.phone);
+  await userEvent.type(screen.getByLabelText('Пароль'), 'secret-password{Enter}');
+
+  expect(await findRow(/Олена Коваль/)).toBeInTheDocument();
+  await expectDialogClosed('dialog');
+  await waitFor(() => expect(getAddButton()).toHaveFocus());
+});
+
+test('stays on the page after an edit and returns the focus to the row', async () => {
+  vi.mocked(updatePersonalData).mockResolvedValue(olena);
+  vi.mocked(getAdmins)
+    .mockResolvedValueOnce(createPagedAdmins([olena], 2, 9))
+    .mockResolvedValue(createPagedAdmins([{ ...olena, lastName: 'Мельник' }], 2, 9));
+  renderWithProviders(<AdminsSection />, '/admins?page=2');
+
+  await chooseAction('Олена Коваль', 'Редагувати');
+  await userEvent.type(await screen.findByLabelText('Прізвище'), 'а{Enter}');
+  await expectDialogClosed('dialog');
+
+  expect(await findRow(/Олена Мельник/)).toBeInTheDocument();
+  expect(getAdmins).toHaveBeenLastCalledWith({ page: 2, pageSize: 8 });
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Дії з адміністратором «Олена Мельник»' })).toHaveFocus(),
+  );
+});
+
+test('opens the previous page after the last row of the last page is deleted', async () => {
+  let isDeleted = false;
+  vi.mocked(deleteAdmin).mockImplementation(async () => {
+    isDeleted = true;
+  });
+  vi.mocked(getAdmins).mockImplementation(({ page }) => {
+    const lastPageContent = isDeleted ? [] : [olena];
+
+    return Promise.resolve(createPagedAdmins(page === 1 ? [admin] : lastPageContent, page, isDeleted ? 8 : 9));
+  });
+  renderWithProviders(<AdminsSection />, '/admins?page=2');
+
+  await chooseAction('Олена Коваль', 'Видалити');
+  await userEvent.click(await screen.findByRole('button', { name: 'Видалити' }));
+
+  await expectDialogClosed('alertdialog');
+  expect(await findRow(/Марія Савчук/)).toBeInTheDocument();
+  expect(screen.queryByText('Олена Коваль')).not.toBeInTheDocument();
+  await waitFor(() => expect(getAddButton()).toHaveFocus());
 });

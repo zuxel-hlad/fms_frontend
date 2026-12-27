@@ -12,3 +12,12 @@ export const getAdmins = (params: AdminListParams): Promise<PagedData<Admin>> =>
 
   return interceptedApiRequest<PagedData<Admin>>(config);
 };
+
+export const deleteAdmin = (id: number): Promise<void> => {
+  const config: AxiosRequestConfig = {
+    method: 'DELETE',
+    url: `/admin/delete/${id}`,
+  };
+
+  return interceptedApiRequest<void>(config);
+};

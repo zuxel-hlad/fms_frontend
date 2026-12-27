@@ -7,5 +7,5 @@ test('names the columns', () => {
   renderWithProviders(<AdminsTable>{null}</AdminsTable>);
 
   const columns = screen.getAllByRole('columnheader').map(({ textContent }) => textContent);
-  expect(columns).toEqual(['Адміністратор', 'Email', 'Телефон']);
+  expect(columns).toEqual(['Адміністратор', 'Email', 'Телефон', 'Дії']);
 });

@@ -5,14 +5,18 @@ import type { Admin } from '@/entities/admin';
 import { getInitials } from '@/entities/user';
 import { TableCell, TableRow } from '@/shared/ui/table';
 
+import { AdminMenu } from './admin-menu';
+
 const LINK_CLASS_NAME = 'text-subtle-foreground hover:text-foreground hover:underline';
 
 interface AdminRowProps {
   admin: Admin;
   isCurrentUser: boolean;
+  onEdit: (admin: Admin) => void;
+  onDelete: (admin: Admin) => void;
 }
 
-export function AdminRow({ admin, isCurrentUser }: AdminRowProps): JSX.Element {
+export function AdminRow({ admin, isCurrentUser, onEdit, onDelete }: AdminRowProps): JSX.Element {
   const t = useTranslations<'admin'>('admin');
   const { firstName, lastName, email, phone } = admin;
 
@@ -35,7 +39,7 @@ export function AdminRow({ admin, isCurrentUser }: AdminRowProps): JSX.Element {
   );
 
   return (
-    <TableRow className="h-16 hover:bg-row-hover">
+    <TableRow className="h-16 hover:bg-row-hover has-aria-expanded:bg-accent">
       <TableCell className="py-2.5 pl-4 wrap-anywhere whitespace-normal">
         <div className="flex items-center gap-3">
           <span
@@ -61,7 +65,15 @@ export function AdminRow({ admin, isCurrentUser }: AdminRowProps): JSX.Element {
         </div>
       </TableCell>
       <TableCell className="hidden wrap-anywhere whitespace-normal md:table-cell">{emailLink}</TableCell>
-      <TableCell className="hidden pr-4 tabular-nums md:table-cell">{phoneLink}</TableCell>
+      <TableCell className="hidden tabular-nums md:table-cell">{phoneLink}</TableCell>
+      <TableCell className="text-right">
+        <AdminMenu
+          admin={admin}
+          isCurrentUser={isCurrentUser}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      </TableCell>
     </TableRow>
   );
 }

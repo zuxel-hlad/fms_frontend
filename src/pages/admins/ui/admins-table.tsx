@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { ColumnHead, SectionCard } from '@/shared/kit';
-import { Table, TableBody, TableHeader, TableRow } from '@/shared/ui/table';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 interface AdminsTableProps {
   isUpdating?: boolean;
@@ -23,7 +23,10 @@ export function AdminsTable({ isUpdating = false, children }: AdminsTableProps):
           <TableRow className="hover:bg-transparent">
             <ColumnHead className="pl-4">{t('admin.admin')}</ColumnHead>
             <ColumnHead className="hidden md:table-cell">{t('noun.email')}</ColumnHead>
-            <ColumnHead className="hidden pr-4 md:table-cell">{t('noun.phone')}</ColumnHead>
+            <ColumnHead className="hidden md:table-cell">{t('noun.phone')}</ColumnHead>
+            <TableHead>
+              <span className="sr-only">{t('kit.actions')}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>{children}</TableBody>

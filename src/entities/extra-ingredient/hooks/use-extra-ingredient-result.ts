@@ -2,10 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'use-intl';
 
 import { EXTRA_INGREDIENTS_QUERY_KEY } from '@/entities/extra-ingredient/hooks/use-extra-ingredients';
-import { isExtraIngredientMissing } from '@/entities/extra-ingredient/lib/extra-ingredient-errors';
 import { removeFromList } from '@/entities/extra-ingredient/lib/extra-ingredient-list';
 import type { ExtraIngredient } from '@/entities/extra-ingredient/model/types';
-import { getRefreshToken } from '@/shared/api';
+import { getRefreshToken, isNotFoundError } from '@/shared/api';
 import { showErrorToast, showSuccessToast } from '@/shared/kit';
 
 type ListChange = (extraIngredients: ExtraIngredient[]) => ExtraIngredient[];
@@ -43,7 +42,7 @@ export function useExtraIngredientResult(onFinish: () => void): ExtraIngredientR
   const handleRequestError = async (error: Error, extraIngredientId?: number): Promise<void> => {
     const isSessionActive = Boolean(getRefreshToken());
 
-    if (isExtraIngredientMissing(error)) {
+    if (isNotFoundError(error)) {
       await finishWithMissing(extraIngredientId);
     } else if (isSessionActive) {
       showErrorToast(t('common.unknownError'));
