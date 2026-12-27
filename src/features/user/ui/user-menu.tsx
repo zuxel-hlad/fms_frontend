@@ -1,5 +1,5 @@
 import { CircleUserRound, LogOut } from 'lucide-react';
-import type { JSX } from 'react';
+import { type JSX, useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { useLogout } from '@/entities/auth';
@@ -14,11 +14,23 @@ const ITEM_CLASS_NAME = 'flex h-11 cursor-pointer gap-2.5 px-3 text-[15px]';
 export function UserMenu(): JSX.Element | null {
   const t = useTranslations();
   const { logout } = useLogout();
+  const isLogoutRequestedRef = useRef<boolean>(false);
+
+  const requestLogout = (): void => {
+    isLogoutRequestedRef.current = true;
+  };
+
+  const logoutAfterMenuClose = (): void => {
+    if (isLogoutRequestedRef.current) {
+      isLogoutRequestedRef.current = false;
+      logout();
+    }
+  };
 
   if (!getRefreshToken()) return null;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChangeComplete={logoutAfterMenuClose}>
       <DropdownMenuTrigger
         render={
           <IconButton
@@ -37,7 +49,7 @@ export function UserMenu(): JSX.Element | null {
         <DropdownMenuItem
           variant="destructive"
           className={ITEM_CLASS_NAME}
-          onClick={logout}
+          onClick={requestLogout}
         >
           <LogOut />
           {t('auth.logout')}
