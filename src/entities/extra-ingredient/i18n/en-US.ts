@@ -1,0 +1,22 @@
+export default {
+  extraIngredient: {
+    list: 'Extras',
+    count: '{count, plural, one {# extra} other {# extras}}',
+    name: 'Name UA / EN',
+    calories: 'Kcal',
+    price: 'Price',
+    add: 'Add extra',
+    actions: 'Actions for “{nameEn}”',
+    newTitle: 'New extra',
+    editTitle: 'Editing · {nameEn}',
+    deleteTitle: 'Delete the extra “{nameEn}”?',
+    deleteText: 'This cannot be undone. The extra will disappear from the menu.',
+    empty: 'No extras yet',
+    emptyText: 'Add the first one to show it in the menu.',
+    loadFailed: 'Could not load the extras',
+    created: 'Extra added',
+    deleted: 'Extra deleted',
+    missing: 'This extra has already been deleted',
+    duplicate: 'This extra already exists',
+  },
+};
