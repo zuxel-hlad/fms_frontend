@@ -12,5 +12,8 @@ export default {
     extras: {
       title: 'Extras',
     },
+    admins: {
+      title: 'Administrators',
+    },
   },
 };

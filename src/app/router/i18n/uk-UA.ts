@@ -12,5 +12,8 @@ export default {
     extras: {
       title: 'Добавки',
     },
+    admins: {
+      title: 'Адміністратори',
+    },
   },
 };

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { PersonalDataErrorKey } from '@/entities/user/model/types';
 
-const PHONE_SEPARATORS = /[\s()-]/g;
+export const PHONE_SEPARATORS = /[\s()-]/g;
 
 const INTERNATIONAL_PHONE = /^\+\d{8,15}$/;
 

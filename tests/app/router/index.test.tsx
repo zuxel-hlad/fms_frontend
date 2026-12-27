@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createPagedAdmins } from '@tests/admin/fixtures';
 import { admin, signIn, tokens } from '@tests/session';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { RouterProvider } from 'react-router/dom';
@@ -22,6 +23,10 @@ vi.mock('@/entities/user/api/user-api', () => ({ getAuthUser: vi.fn() }));
 
 vi.mock('@/entities/extra-ingredient/api/extra-ingredient-api', () => ({
   getExtraIngredients: vi.fn(() => Promise.resolve([])),
+}));
+
+vi.mock('@/entities/admin/api/admin-api', () => ({
+  getAdmins: vi.fn(() => Promise.resolve(createPagedAdmins([admin]))),
 }));
 
 vi.mock('@/entities/auth/api/auth-api', () => ({
@@ -249,6 +254,7 @@ test('opens every section from the sidebar and returns to it with Back after the
   expect(await findHomeHeading()).toBeInTheDocument();
 
   await openSection('Піци');
+  await openSection('Адміністратори');
   await openSection('Замовлення');
   await openSection('Добавки');
   await userEvent.click(screen.getByRole('link', { name: /Адмін-панель/ }));

@@ -1,16 +1,16 @@
 import type { LucideIcon } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 
-import { SectionCard } from '@/shared/kit';
+import { SectionCard } from '@/shared/kit/section-card';
 
-interface ExtraIngredientsMessageProps {
+interface ListMessageProps {
   Icon: LucideIcon;
   title: string;
   text?: string;
   children: ReactNode;
 }
 
-export function ExtraIngredientsMessage({ Icon, title, text, children }: ExtraIngredientsMessageProps): JSX.Element {
+export function ListMessage({ Icon, title, text, children }: ListMessageProps): JSX.Element {
   return (
     <SectionCard className="flex flex-col items-center gap-4 py-12 text-center">
       <span

@@ -1,21 +1,22 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders } from '@tests/extra-ingredient/fixtures';
 import { createRef } from 'react';
 
-import { AddExtraIngredientButton } from '@/pages/extras/ui/add-extra-ingredient-button';
+import { AddButton } from '@/shared/kit';
 
 test('reports a click and exposes the button for focus', async () => {
   const ref = createRef<HTMLButtonElement>();
   const onClick = vi.fn();
-  renderWithProviders(
-    <AddExtraIngredientButton
+  render(
+    <AddButton
       ref={ref}
       onClick={onClick}
-    />,
+    >
+      Add
+    </AddButton>,
   );
 
-  const button = screen.getByRole('button', { name: 'Додати добавку' });
+  const button = screen.getByRole('button', { name: 'Add' });
   await userEvent.click(button);
 
   expect(onClick).toHaveBeenCalledOnce();

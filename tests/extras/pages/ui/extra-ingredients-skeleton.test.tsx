@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '@tests/extra-ingredient/fixtures';
+import { renderWithProviders } from '@tests/providers';
 
 import { ExtraIngredientsSkeleton } from '@/pages/extras/ui/extra-ingredients-skeleton';
 

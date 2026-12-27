@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { bacon, renderWithProviders } from '@tests/extra-ingredient/fixtures';
+import { bacon } from '@tests/extra-ingredient/fixtures';
+import { renderWithProviders } from '@tests/providers';
 
 import { deleteExtraIngredient } from '@/entities/extra-ingredient/api/extra-ingredient-api';
 import { DeleteExtraIngredientDialog } from '@/pages/extras/ui/delete-extra-ingredient-dialog';
