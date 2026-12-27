@@ -11,7 +11,6 @@ import { NewPasswordForm } from '@/features/auth';
 import { getRefreshToken, removeTokens } from '@/shared/api';
 
 vi.mock('@/entities/auth/api/auth-api', () => ({
-  getAuthUser: vi.fn(),
   sendResetCode: vi.fn(),
   resetPassword: vi.fn(),
 }));

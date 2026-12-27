@@ -6,4 +6,5 @@ export { RegisterForm } from './ui/register-form';
 export { ResetCodeForm } from './ui/reset-code-form';
 export { ResetEmailForm } from './ui/reset-email-form';
 export { ResetSteps } from './ui/reset-steps';
+export { SecuritySection } from './ui/security-section';
 export { SessionExpired } from './ui/session-expired';

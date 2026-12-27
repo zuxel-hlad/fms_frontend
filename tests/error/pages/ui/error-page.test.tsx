@@ -7,6 +7,7 @@ import { RouterProvider } from 'react-router/dom';
 import { IntlProvider } from 'use-intl';
 
 import { authUA } from '@/entities/auth';
+import { userUA } from '@/entities/user';
 import { ErrorPage, errorUA } from '@/pages/error';
 import { getRefreshToken, removeTokens } from '@/shared/api';
 import { kitUA } from '@/shared/kit';
@@ -23,7 +24,7 @@ const renderAt = (path: string): void => {
   render(
     <IntlProvider
       locale="uk-UA"
-      messages={{ ...errorUA, ...authUA, ...kitUA }}
+      messages={{ ...errorUA, ...authUA, ...userUA, ...kitUA }}
     >
       <RouterProvider router={router} />
     </IntlProvider>,
@@ -59,7 +60,7 @@ const renderWithLoader = (loader: () => null): void => {
   render(
     <IntlProvider
       locale="uk-UA"
-      messages={{ ...errorUA, ...authUA, ...kitUA }}
+      messages={{ ...errorUA, ...authUA, ...userUA, ...kitUA }}
     >
       <RouterProvider router={router} />
     </IntlProvider>,
@@ -109,9 +110,9 @@ test('lets a user without access log out', async () => {
   expect(getRefreshToken()).toBeUndefined();
 });
 
-test('keeps the logout in the header after a crash', () => {
+test('keeps the user menu in the header after a crash', () => {
   signIn();
   renderAt('/');
 
-  expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Вийти' })).toBeInTheDocument();
+  expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Меню користувача' })).toBeInTheDocument();
 });

@@ -1,6 +1,9 @@
 export default {
   auth: {
     logout: 'Sign out',
+    changePassword: 'Change password',
+    security: 'Security',
+    passwordChangeWarning: 'Changing the password signs you out on all devices, including the admin panel.',
     title: 'Sign in',
     subtitle: 'Sign in to manage orders and the menu.',
     password: 'Password',
@@ -18,7 +21,6 @@ export default {
     noAccount: 'No account?',
     register: 'Sign up',
     passwordRequired: 'Enter your password',
-    emailTaken: 'This email is already taken',
     registerTitle: 'Sign up',
     registerSubtitle: 'Create an administrator account to manage orders and the menu.',
     firstNamePlaceholder: 'Andrii',
@@ -54,7 +56,6 @@ export default {
     passwordsMatch: 'Passwords match',
     passwordMismatch: 'Passwords do not match',
     savePassword: 'Save password',
-    savingPassword: 'Saving…',
     rememberedPassword: 'Remembered your password?',
     emailNotFound: 'No account with this email',
     tooManyAttempts: 'Too many attempts, try again later',

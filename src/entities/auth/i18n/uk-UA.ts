@@ -1,6 +1,9 @@
 export default {
   auth: {
     logout: 'Вийти',
+    changePassword: 'Змінити пароль',
+    security: 'Безпека',
+    passwordChangeWarning: 'Після зміни пароля буде виконано вихід на всіх пристроях, зокрема з адмін-панелі.',
     title: 'Вхід',
     subtitle: 'Увійдіть, щоб керувати замовленнями та меню.',
     password: 'Пароль',
@@ -18,7 +21,6 @@ export default {
     noAccount: 'Немає акаунта?',
     register: 'Зареєструватися',
     passwordRequired: 'Введіть пароль',
-    emailTaken: 'Цей email вже зайнятий',
     registerTitle: 'Реєстрація',
     registerSubtitle: 'Створіть акаунт адміністратора, щоб керувати замовленнями та меню.',
     firstNamePlaceholder: 'Андрій',
@@ -54,7 +56,6 @@ export default {
     passwordsMatch: 'Паролі збігаються',
     passwordMismatch: 'Паролі не збігаються',
     savePassword: 'Зберегти пароль',
-    savingPassword: 'Зберігаємо…',
     rememberedPassword: 'Згадали пароль?',
     emailNotFound: 'Акаунт з таким email не знайдено',
     tooManyAttempts: 'Забагато спроб, спробуйте пізніше',

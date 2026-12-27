@@ -1,4 +1,3 @@
-export { authUserQuery, LOGGED_IN_USER_QUERY_KEY, useAuthUser } from './hooks/use-auth-user';
 export { useLogin } from './hooks/use-login';
 export { useLogout } from './hooks/use-logout';
 export { useNewPasswordForm } from './hooks/use-new-password-form';
@@ -9,4 +8,4 @@ export { useResetPassword } from './hooks/use-reset-password';
 export { default as authEN } from './i18n/en-US';
 export { default as authUA } from './i18n/uk-UA';
 export { PASSWORD_MIN_LENGTH, RESET_CODE_LENGTH } from './model/schema';
-export { PasswordStrengthLevel, ResetStep, Role } from './model/types';
+export { PasswordStrengthLevel, ResetStep } from './model/types';

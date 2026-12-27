@@ -5,10 +5,10 @@ import { useForm, type UseFormRegister, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, resetPassword } from '@/entities/auth/api/auth-api';
-import { useFieldError } from '@/entities/auth/hooks/use-field-error';
 import { useStartSession } from '@/entities/auth/hooks/use-start-session';
 import { newPasswordSchema, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
 import type { NewPasswordValues } from '@/entities/auth/model/types';
+import { useFieldError } from '@/shared/i18n';
 
 interface NewPasswordFormOptions {
   email: string;
@@ -31,7 +31,7 @@ const isCodeError = (error: Error): boolean => isAxiosError(error) && error.resp
 export function useNewPasswordForm({ email, code, onCodeRejected }: NewPasswordFormOptions): NewPasswordFormState {
   const t = useTranslations();
   const { startSession } = useStartSession();
-  const { getFieldError } = useFieldError();
+  const { getFieldError } = useFieldError({ count: PASSWORD_MIN_LENGTH });
   const { register, handleSubmit, formState, control } = useForm<NewPasswordValues>({
     resolver: zodResolver(newPasswordSchema),
     defaultValues: { password: '', confirmPassword: '' },

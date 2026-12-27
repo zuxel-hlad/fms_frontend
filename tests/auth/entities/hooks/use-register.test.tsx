@@ -13,7 +13,7 @@ import { getRefreshToken, removeTokens } from '@/shared/api';
 import { getAccessToken } from '@/shared/api/tokens';
 import { kitUA } from '@/shared/kit';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn(), registerAdmin: vi.fn() }));
+vi.mock('@/entities/auth/api/auth-api', () => ({ login: vi.fn(), registerAdmin: vi.fn() }));
 
 const FIELDS = ['email', 'password', 'firstName', 'lastName', 'phone'] as const;
 

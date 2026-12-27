@@ -13,7 +13,7 @@ import { getRefreshToken, removeTokens } from '@/shared/api';
 import { getAccessToken } from '@/shared/api/tokens';
 import { kitUA } from '@/shared/kit';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn() }));
+vi.mock('@/entities/auth/api/auth-api', () => ({ login: vi.fn() }));
 
 function Harness(): JSX.Element {
   const { register, errorMsg, onSubmit } = useLogin();

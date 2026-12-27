@@ -4,7 +4,7 @@ import { RouterProvider } from 'react-router/dom';
 
 import { I18nProvider } from '@/app/i18n/i18n-provider';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(() => new Promise(() => {})), login: vi.fn() }));
+vi.mock('@/entities/user/api/user-api', () => ({ getAuthUser: vi.fn(() => new Promise(() => {})) }));
 
 test('shows a loading screen while the server is asked who is signed in', async () => {
   signIn();

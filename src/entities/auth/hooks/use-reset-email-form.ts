@@ -4,10 +4,10 @@ import { useForm, type UseFormRegister, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { sendResetCode } from '@/entities/auth/api/auth-api';
-import { useFieldError } from '@/entities/auth/hooks/use-field-error';
 import { getSendCodeErrorKey } from '@/entities/auth/lib/get-send-code-error-key';
 import { resetEmailSchema } from '@/entities/auth/model/schema';
 import type { ResetEmailValues } from '@/entities/auth/model/types';
+import { useFieldError } from '@/shared/i18n';
 
 interface ResetEmailFormOptions {
   defaultEmail: string;

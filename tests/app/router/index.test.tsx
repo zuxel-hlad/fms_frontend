@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { signIn, tokens } from '@tests/session';
+import { admin, signIn, tokens } from '@tests/session';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { RouterProvider } from 'react-router/dom';
 
@@ -9,16 +9,18 @@ import { TokenProvider } from '@/app/auth/token-provider';
 import { I18nProvider } from '@/app/i18n/i18n-provider';
 import { queryClient } from '@/app/query-client';
 import { router } from '@/app/router';
-import { Role } from '@/entities/auth';
-import { getAuthUser, login } from '@/entities/auth/api/auth-api';
+import { login } from '@/entities/auth/api/auth-api';
+import { Role } from '@/entities/user';
+import { getAuthUser } from '@/entities/user/api/user-api';
 import { ExtrasPage } from '@/pages/extras';
 import { getRefreshToken, removeTokens } from '@/shared/api';
 import { interceptedInstance } from '@/shared/api/intercepted-api-request';
 import { getAccessToken } from '@/shared/api/tokens';
 import { REFRESH_TOKEN } from '@/shared/config';
 
+vi.mock('@/entities/user/api/user-api', () => ({ getAuthUser: vi.fn() }));
+
 vi.mock('@/entities/auth/api/auth-api', () => ({
-  getAuthUser: vi.fn(),
   login: vi.fn(),
   registerAdmin: vi.fn(),
   sendResetCode: vi.fn(),
@@ -28,7 +30,7 @@ vi.mock('@/pages/extras', { spy: true });
 
 const mockAccount = (role: Role): void => {
   vi.mocked(login).mockResolvedValue(tokens);
-  vi.mocked(getAuthUser).mockResolvedValue({ id: 1, email: 'admin@hotbox.test', role });
+  vi.mocked(getAuthUser).mockResolvedValue({ ...admin, role });
 };
 
 const openApp = async (path: string): Promise<void> => {
@@ -104,7 +106,8 @@ test('lets an admin in and closes the home page again after logout', async () =>
   const visitedPaths: string[] = [];
   const unsubscribe = router.subscribe(({ location }) => visitedPaths.push(location.pathname));
 
-  await userEvent.click(screen.getByRole('button', { name: 'Вийти' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Меню користувача' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Вийти' }));
 
   expect(await findLoginHeading()).toBeInTheDocument();
   unsubscribe();
@@ -165,7 +168,7 @@ test('leaves the login page when the tokens appear from another tab', async () =
 });
 
 test('says that the session has ended when the server rejects it', async () => {
-  const actual = await vi.importActual<typeof import('@/entities/auth/api/auth-api')>('@/entities/auth/api/auth-api');
+  const actual = await vi.importActual<typeof import('@/entities/user/api/user-api')>('@/entities/user/api/user-api');
   const { adapter } = interceptedInstance.defaults;
   const log = vi.spyOn(console, 'error');
   const request = vi.fn((config) =>
@@ -262,4 +265,36 @@ test('keeps the sidebar when a section crashes', async () => {
   await openSection('Піци');
 
   expect(screen.queryByRole('heading', { name: 'Щось пішло не так' })).not.toBeInTheDocument();
+});
+
+test('opens the profile from the user menu and keeps it out of the sidebar', async () => {
+  mockAccount(Role.ADMIN);
+  signIn();
+  await openApp('/orders');
+  expect(await findHomeHeading()).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Меню користувача' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Мій профіль' }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Профіль' })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/profile');
+  expect(within(screen.getByRole('complementary')).queryByRole('link', { name: 'Профіль' })).not.toBeInTheDocument();
+});
+
+test('logs out from the profile without asking for the account again', async () => {
+  mockAccount(Role.ADMIN);
+  signIn();
+  await openApp('/profile');
+  expect(await screen.findByRole('heading', { name: 'Марія Савчук' })).toBeInTheDocument();
+
+  const callsBefore = vi.mocked(getAuthUser).mock.calls.length;
+  const visitedPaths: string[] = [];
+  const unsubscribe = router.subscribe(({ location }) => visitedPaths.push(location.pathname));
+
+  await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Вийти' }));
+
+  expect(await findLoginHeading()).toBeInTheDocument();
+  unsubscribe();
+  expect(visitedPaths).not.toContain('/session-expired');
+  expect(getAuthUser).toHaveBeenCalledTimes(callsBefore);
 });

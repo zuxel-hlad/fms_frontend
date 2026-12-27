@@ -7,7 +7,7 @@ import { I18nProvider } from '@/app/i18n/i18n-provider';
 import { registerAdmin } from '@/entities/auth/api/auth-api';
 import { RegisterForm } from '@/features/auth';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn(), registerAdmin: vi.fn() }));
+vi.mock('@/entities/auth/api/auth-api', () => ({ login: vi.fn(), registerAdmin: vi.fn() }));
 
 const renderForm = (): void => {
   render(

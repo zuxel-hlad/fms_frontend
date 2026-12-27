@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { IntlProvider } from 'use-intl';
 
 import { authUA } from '@/entities/auth';
+import { userUA } from '@/entities/user';
 import { removeTokens } from '@/shared/api';
 import { kitUA } from '@/shared/kit';
 import { Header } from '@/widgets/header';
@@ -12,7 +13,7 @@ const renderHeader = (title?: string): void => {
   render(
     <IntlProvider
       locale="uk-UA"
-      messages={{ ...authUA, ...kitUA }}
+      messages={{ ...authUA, ...userUA, ...kitUA }}
     >
       <MemoryRouter>
         <Header title={title} />
@@ -32,14 +33,14 @@ test('shows the home link, language switcher and theme button', () => {
   expect(screen.getByRole('link', { name: 'HotBox' })).toHaveAttribute('href', '/orders');
   expect(screen.getByRole('group', { name: 'Мова' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /тему/ })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Вийти' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Меню користувача' })).not.toBeInTheDocument();
 });
 
-test('shows the logout button to a signed in user', () => {
+test('shows the user menu to a signed in user', () => {
   signIn();
   renderHeader();
 
-  expect(screen.getByRole('button', { name: 'Вийти' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Меню користувача' })).toBeInTheDocument();
 });
 
 test('shows the page title in place of the logo on wide screens', () => {

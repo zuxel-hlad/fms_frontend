@@ -9,7 +9,6 @@ import { resetPassword, sendResetCode } from '@/entities/auth/api/auth-api';
 import { ResetPage } from '@/pages/reset';
 
 vi.mock('@/entities/auth/api/auth-api', () => ({
-  getAuthUser: vi.fn(),
   sendResetCode: vi.fn(),
   resetPassword: vi.fn(),
 }));

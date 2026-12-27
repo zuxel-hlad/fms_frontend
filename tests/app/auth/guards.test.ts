@@ -1,16 +1,16 @@
-import { signIn, tokens } from '@tests/session';
+import { admin, signIn, tokens } from '@tests/session';
 import { AxiosError, type AxiosResponse } from 'axios';
 
 import { redirectAuthorized, requireAdmin } from '@/app/auth/guards';
 import { queryClient } from '@/app/query-client';
-import { Role } from '@/entities/auth';
-import { getAuthUser } from '@/entities/auth/api/auth-api';
+import { Role } from '@/entities/user';
+import { getAuthUser } from '@/entities/user/api/user-api';
 import { getRefreshToken, removeTokens } from '@/shared/api';
 
-vi.mock('@/entities/auth/api/auth-api', () => ({ getAuthUser: vi.fn(), login: vi.fn() }));
+vi.mock('@/entities/user/api/user-api', () => ({ getAuthUser: vi.fn() }));
 
 const mockAccount = (role: Role): void => {
-  vi.mocked(getAuthUser).mockResolvedValue({ id: 1, email: 'admin@hotbox.test', role });
+  vi.mocked(getAuthUser).mockResolvedValue({ ...admin, role });
 };
 
 const failWith = (status?: number): void => {

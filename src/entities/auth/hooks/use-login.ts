@@ -5,10 +5,10 @@ import { useForm, type UseFormRegister, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, login } from '@/entities/auth/api/auth-api';
-import { useFieldError } from '@/entities/auth/hooks/use-field-error';
 import { useStartSession } from '@/entities/auth/hooks/use-start-session';
-import { loginSchema } from '@/entities/auth/model/schema';
+import { loginSchema, PASSWORD_MIN_LENGTH } from '@/entities/auth/model/schema';
 import type { LoginValues } from '@/entities/auth/model/types';
+import { useFieldError } from '@/shared/i18n';
 
 interface LoginState {
   register: UseFormRegister<LoginValues>;
@@ -25,7 +25,7 @@ const getApiErrorKey = (error: Error): 'auth.invalidCredentials' | 'common.unkno
 export function useLogin(): LoginState {
   const t = useTranslations();
   const { startSession } = useStartSession();
-  const { getFieldError } = useFieldError();
+  const { getFieldError } = useFieldError({ count: PASSWORD_MIN_LENGTH });
   const { register, handleSubmit, formState, control } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },

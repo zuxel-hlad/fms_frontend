@@ -9,7 +9,6 @@ import { sendResetCode } from '@/entities/auth/api/auth-api';
 import { ResetEmailForm } from '@/features/auth';
 
 vi.mock('@/entities/auth/api/auth-api', () => ({
-  getAuthUser: vi.fn(),
   sendResetCode: vi.fn(),
   resetPassword: vi.fn(),
 }));

@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { useForm, type UseFormRegister, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { type AuthTokens, registerAdmin } from '@/entities/auth/api/auth-api';
-import { useFieldError } from '@/entities/auth/hooks/use-field-error';
 import { useStartSession } from '@/entities/auth/hooks/use-start-session';
 import { getPasswordStrength } from '@/entities/auth/model/password-strength';
-import { registerSchema } from '@/entities/auth/model/schema';
-import type { PasswordStrengthLevel, RegisterErrorKey, RegisterValues } from '@/entities/auth/model/types';
+import { PASSWORD_MIN_LENGTH, registerSchema } from '@/entities/auth/model/schema';
+import type { PasswordStrengthLevel, RegisterValues } from '@/entities/auth/model/types';
+import { getRejectedField } from '@/entities/user/@x/auth';
+import { useFieldError } from '@/shared/i18n';
 
 interface RegisterState {
   register: UseFormRegister<RegisterValues>;
@@ -22,30 +22,10 @@ interface RegisterState {
   onSubmit: () => Promise<void>;
 }
 
-interface RejectedField {
-  name: keyof RegisterValues;
-  message: RegisterErrorKey;
-}
-
-const BACKEND_PHONE_MESSAGE = 'phone must be a valid phone number';
-
-const getRejectedField = (error: Error): RejectedField | undefined => {
-  if (!isAxiosError<{ message?: string | string[] }>(error)) return undefined;
-
-  const { status, data } = error.response ?? {};
-
-  if (status === 422) return { name: 'email', message: 'auth.emailTaken' };
-  if (status === 400 && data?.message?.includes(BACKEND_PHONE_MESSAGE)) {
-    return { name: 'phone', message: 'form.phoneInvalid' };
-  }
-
-  return undefined;
-};
-
 export function useRegister(): RegisterState {
   const t = useTranslations();
   const { startSession } = useStartSession();
-  const { getFieldError } = useFieldError();
+  const { getFieldError } = useFieldError({ count: PASSWORD_MIN_LENGTH });
   const { register, handleSubmit, formState, control, setError } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: { email: '', password: '', firstName: '', lastName: '', phone: '' },

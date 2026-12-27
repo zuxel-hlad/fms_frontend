@@ -42,7 +42,7 @@ From top to bottom. A module may import only from layers strictly below its own.
 
 - Start in `pages`. Move code to a lower layer only when a second place needs it.
 - Do not create empty layers or slices in advance.
-- Exception to "start in `pages`": a form block such as authorization is split from the first use. `entities/<name>` holds only logic (schemas, types, hooks in `hooks`, API) and the block's translations; `features/<name>/ui` holds only markup; the page composes them.
+- Exception to "start in `pages`": a form block such as authorization is split from the first use. `entities/<name>` holds only logic (schemas, types, hooks in `hooks`, API) and the block's translations; `features/<name>/ui` holds only markup; the page composes them. The profile is split the same way: `entities/user` and `features/user`, composed by `pages/profile`.
 
 ### Segments
 
@@ -67,13 +67,14 @@ Do not name segments by what the code is: no `components`, `constants`, `types` 
 
 ### Where to put things
 
-- New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router/index.ts`. An admin page goes to `src/app/router/admin-routes.ts` instead: its `handle` holds the title key and the icon, the title itself lives in `src/app/router/i18n`, and both the header and the sidebar are built from that list. If such a page crashes, `ErrorContent` replaces only the page, and the sidebar stays.
+- New page: `src/pages/<name>/ui/<name>-page.tsx`, export it from `index.ts`, add the route to `src/app/router/index.ts`. An admin page goes to `src/app/router/admin-routes.ts` instead: its `handle` holds the title key and the icon, the title itself lives in `src/app/router/i18n`, and both the header and the sidebar are built from that list. An admin page without a sidebar item (`/profile`) goes next to `...adminRoutes` in `src/app/router/index.ts`, with a `handle` that holds only the title key. If such a page crashes, `ErrorContent` replaces only the page, and the sidebar stays.
 - shadcn/ui component: `npx shadcn@latest add <name>`, it lands in `src/shared/ui`.
 - Our own reusable component: its own folder `src/shared/kit/<name>/` with `<name>.tsx`, `index.ts`, its subcomponents and, when needed, `types.ts`. Export it from `src/shared/kit/index.ts`. It is built on top of `src/shared/ui`, with `size` and `variant` props where it needs them. An element that appears in the design more than once and is not specific to one place goes here; create it when the first screen needs it. Its texts: `src/shared/kit/i18n`.
 - Page layout (sidebar, header, `Outlet`): `src/app/layouts`, used as a parent route in `src/app/router/index.ts`. Pages do not render `Header`.
 - Route guards live in `src/app/auth/guards.ts`. Protected pages are children of the `/` route (`requireAdmin`); login, registration, password reset and the expired session page are children of the `AuthLayout` route (`redirectAuthorized`). `requireAdmin` runs outside React and cannot call hooks, so it loads the account into the query cache through `authUserQuery`; components read it from there with `useAuthUser`. Signed in means that the refresh token cookie exists. Logging out goes through `useLogout`: it removes the tokens and opens the login page. Tokens that disappear any other way mean the session has ended: `TokenProvider` opens `/session-expired`.
 - Page transitions: every route is a child of `TransitionLayout` in `src/app/router/index.ts`, which animates it with React's `<ViewTransition>`. Do not use React Router's deprecated `viewTransition` prop or option.
 - Theme tokens (colors, radii, shadows): `src/app/styles/index.css`, light values in `:root`, dark values in `.dark`. The design's `accent` is `primary` in code; `accent` in code is the design's `accent-soft`.
+- Result of an action on a page inside the admin panel: `showSuccessToast` and `showErrorToast` from `@/shared/kit`; `Toaster` is mounted once in `src/app/main.tsx`. An error of one field goes under that field, not into a toast. Authorization forms show their errors in the form.
 - Choice of light or dark theme: the storage key and rules are written twice, in the inline script of `index.html` (before the first paint) and in `src/shared/theme/theme-store.ts`. Change both together.
 - Requests: `apiRequest` from `@/shared/api` sends no token (login, token renewal); `interceptedApiRequest` is for every method that needs authorization. Axios client: `src/shared/api`. A request used by one slice: that slice's `api`. A request used by several slices: `src/shared/api`. Do not print request errors: they carry the password and the tokens.
 - New text: add the key to both `uk-UA.ts` and `en-US.ts` in the slice's `i18n`. For a new slice, export its translations from `index.ts` and register them in `src/app/i18n/messages.ts`.

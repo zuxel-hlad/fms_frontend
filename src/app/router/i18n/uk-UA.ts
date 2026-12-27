@@ -1,5 +1,8 @@
 export default {
   router: {
+    profile: {
+      title: 'Профіль',
+    },
     orders: {
       title: 'Замовлення',
     },
