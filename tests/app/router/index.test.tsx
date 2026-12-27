@@ -20,6 +20,10 @@ import { REFRESH_TOKEN } from '@/shared/config';
 
 vi.mock('@/entities/user/api/user-api', () => ({ getAuthUser: vi.fn() }));
 
+vi.mock('@/entities/extra-ingredient/api/extra-ingredient-api', () => ({
+  getExtraIngredients: vi.fn(() => Promise.resolve([])),
+}));
+
 vi.mock('@/entities/auth/api/auth-api', () => ({
   login: vi.fn(),
   registerAdmin: vi.fn(),

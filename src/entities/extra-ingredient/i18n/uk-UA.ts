@@ -1,0 +1,22 @@
+export default {
+  extraIngredient: {
+    list: 'Добавки',
+    count: '{count, plural, one {# добавка} few {# добавки} many {# добавок} other {# добавки}}',
+    name: 'Назва UA / EN',
+    calories: 'Ккал',
+    price: 'Ціна',
+    add: 'Додати добавку',
+    actions: 'Дії з добавкою «{nameUa}»',
+    newTitle: 'Нова добавка',
+    editTitle: 'Редагування · {nameUa}',
+    deleteTitle: 'Видалити добавку «{nameUa}»?',
+    deleteText: 'Дію не можна скасувати. Добавка зникне з меню.',
+    empty: 'Добавок ще немає',
+    emptyText: 'Додайте першу, щоб вона з’явилася в меню.',
+    loadFailed: 'Не вдалося завантажити добавки',
+    created: 'Добавку додано',
+    deleted: 'Добавку видалено',
+    missing: 'Цю добавку вже видалено',
+    duplicate: 'Така добавка вже існує',
+  },
+};

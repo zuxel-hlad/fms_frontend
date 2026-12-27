@@ -32,7 +32,7 @@ export const router = createBrowserRouter([
         middleware: [requireAdmin],
         ErrorBoundary: ErrorPage,
         children: [
-          { index: true, loader: redirectToOrders },
+          { index: true, loader: redirectToOrders, Component: LoadingScreen },
           {
             ErrorBoundary: ErrorContent,
             children: [...adminRoutes, { path: '/profile', Component: ProfilePage, handle: profileHandle }],
