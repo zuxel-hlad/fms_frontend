@@ -15,14 +15,14 @@ export function AdminIdFields({ className }: AdminIdFieldsProps): JSX.Element {
   return (
     <>
       <FilterField
-        isId
+        isInteger
         label={t('orderId')}
         value={filters.orderId}
         className={className}
         onApply={(orderId) => changeFilter('orderId', orderId)}
       />
       <FilterField
-        isId
+        isInteger
         label={t('userId')}
         value={filters.userId}
         className={className}

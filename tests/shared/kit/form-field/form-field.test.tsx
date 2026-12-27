@@ -82,3 +82,15 @@ test('works without an icon', () => {
   expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
   expect(container.querySelector('svg')).not.toBeInTheDocument();
 });
+
+test('keeps the name of the input when the label is hidden', () => {
+  render(
+    <FormField
+      isLabelHidden
+      label="Email"
+    />,
+  );
+
+  expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
+  expect(screen.getByText('Email')).toHaveClass('sr-only');
+});

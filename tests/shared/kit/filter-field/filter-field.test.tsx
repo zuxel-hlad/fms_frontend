@@ -21,10 +21,10 @@ test('applies the typed text on leaving the field', async () => {
   expect(onApply).toHaveBeenCalledExactlyOnceWith('anna');
 });
 
-test('takes only digits without leading zeros for an id', async () => {
+test('takes only digits without leading zeros for a whole number', async () => {
   renderWithProviders(
     <FilterField
-      isId
+      isInteger
       label="Order"
       value=""
       onApply={vi.fn()}

@@ -6,6 +6,7 @@ import { Input } from '@/shared/ui/input';
 
 export interface FormFieldProps extends Omit<ComponentProps<'input'>, 'className' | 'id'> {
   label: string;
+  isLabelHidden?: boolean;
   icon?: LucideIcon;
   labelAction?: ReactNode;
   trailing?: ReactNode;
@@ -15,6 +16,7 @@ export interface FormFieldProps extends Omit<ComponentProps<'input'>, 'className
 
 export function FormField({
   label,
+  isLabelHidden = false,
   icon: Icon,
   labelAction,
   trailing,
@@ -29,7 +31,7 @@ export function FormField({
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5">
       <label
         htmlFor={id}
-        className="text-sm font-semibold"
+        className={cn('text-sm font-semibold', isLabelHidden && 'sr-only')}
       >
         {label}
       </label>
