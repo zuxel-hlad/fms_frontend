@@ -2,18 +2,20 @@ import { Plus } from 'lucide-react';
 import type { JSX, ReactNode, Ref } from 'react';
 
 import { ActionButton } from '@/shared/kit/action-button';
+import { cn } from '@/shared/lib/utils';
 
 interface AddButtonProps {
   ref: Ref<HTMLButtonElement>;
+  className?: string;
   onClick: () => void;
   children: ReactNode;
 }
 
-export function AddButton({ ref, onClick, children }: AddButtonProps): JSX.Element {
+export function AddButton({ ref, className, onClick, children }: AddButtonProps): JSX.Element {
   return (
     <ActionButton
       ref={ref}
-      className="h-11 gap-1.5 px-3.5 text-[15px]"
+      className={cn('h-11 gap-1.5 px-3.5 text-[15px]', className)}
       onClick={onClick}
     >
       <Plus

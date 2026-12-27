@@ -2,6 +2,7 @@ export { ActionButton } from './action-button';
 export { AddButton } from './add-button';
 export { ColumnHead } from './column-head';
 export { ConfirmDialog } from './confirm-dialog';
+export { FilterField } from './filter-field';
 export { FormField, type FormFieldProps } from './form-field';
 export { default as kitEN } from './i18n/en-US';
 export { default as kitUA } from './i18n/uk-UA';

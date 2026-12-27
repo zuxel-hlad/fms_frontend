@@ -1,14 +1,15 @@
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, SearchX } from 'lucide-react';
 import { type JSX, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { useTranslations } from 'use-intl';
 
-import { type Admin, useAdmins } from '@/entities/admin';
+import { type Admin, useAdminFilters, useAdmins } from '@/entities/admin';
 import { useAuthUser } from '@/entities/user';
 import { PAGE_SIZE } from '@/shared/config';
 import { ActionButton, AddButton, ListMessage, Pagination } from '@/shared/kit';
 import { getPage, getPageSearch } from '@/shared/lib/page-param';
 
+import { AdminFilters } from './admin-filters';
 import { AdminFormDialog } from './admin-form-dialog';
 import { AdminRow } from './admin-row';
 import { AdminsSkeleton } from './admins-skeleton';
@@ -17,10 +18,12 @@ import { DeleteAdminDialog } from './delete-admin-dialog';
 
 export function AdminsSection(): JSX.Element {
   const t = useTranslations();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const page = getPage(searchParams);
+  const { filterParams, resetFilters } = useAdminFilters();
   const { user } = useAuthUser();
   const { pagedAdmins, isAdminsFailed, isPreviousAdminsShown, reloadAdmins } = useAdmins({
+    ...filterParams,
     page,
     pageSize: PAGE_SIZE,
   });
@@ -32,7 +35,8 @@ export function AdminsSection(): JSX.Element {
   const lastPage = Math.max(pagedAdmins?.totalPages ?? 1, 1);
   const isPageMissing = Boolean(pagedAdmins) && !isPreviousAdminsShown && page > lastPage;
   const isListFilled = Boolean(pagedAdmins?.content.length);
-  const isListLoading = !isListFilled && !isAdminsFailed;
+  const isNobodyFound = pagedAdmins?.totalElements === 0 && !isPreviousAdminsShown;
+  const isListLoading = !isListFilled && !isNobodyFound && !isAdminsFailed;
 
   const openCreateForm = (): void => {
     setSelectedAdmin(undefined);
@@ -51,14 +55,17 @@ export function AdminsSection(): JSX.Element {
 
   const closeForm = (): void => setIsFormOpen(false);
 
-  const showFirstPage = (): void => setSearchParams({}, { replace: true });
-
   const finishSaving = (): void => {
     closeForm();
 
     if (!selectedAdmin) {
-      showFirstPage();
+      resetFilters();
     }
+  };
+
+  const showEveryone = (): void => {
+    resetFilters();
+    addButtonRef.current?.focus();
   };
 
   const getFocusAfterClose = (): HTMLElement | boolean | null => {
@@ -69,9 +76,11 @@ export function AdminsSection(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
+        <AdminFilters />
         <AddButton
           ref={addButtonRef}
+          className="self-end"
           onClick={openCreateForm}
         >
           {t('admin.add')}
@@ -90,6 +99,15 @@ export function AdminsSection(): JSX.Element {
           title={t('admin.loadFailed')}
         >
           <ActionButton onClick={reloadAdmins}>{t('kit.retry')}</ActionButton>
+        </ListMessage>
+      )}
+      {isNobodyFound && (
+        <ListMessage
+          Icon={SearchX}
+          title={t('admin.nothingFound')}
+          text={t('admin.nothingFoundText')}
+        >
+          <ActionButton onClick={showEveryone}>{t('kit.reset')}</ActionButton>
         </ListMessage>
       )}
       {pagedAdmins && isListFilled && (

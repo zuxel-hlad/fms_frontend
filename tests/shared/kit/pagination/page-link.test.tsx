@@ -1,8 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Address } from '@tests/address';
 import { renderWithProviders } from '@tests/providers';
-import type { JSX } from 'react';
-import { useLocation } from 'react-router';
 
 import { PageLink } from '@/shared/kit/pagination/page-link';
 
@@ -11,12 +10,6 @@ test('keeps the address and its other parameters', () => {
 
   expect(screen.getByRole('link', { name: '3' })).toHaveAttribute('href', '/admins?search=anna&page=3');
 });
-
-function Address(): JSX.Element {
-  const { search } = useLocation();
-
-  return <output>{search}</output>;
-}
 
 test.each([
   [false, '?page=3'],

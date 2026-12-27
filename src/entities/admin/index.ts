@@ -1,3 +1,4 @@
+export { useAdminFilters } from './hooks/use-admin-filters';
 export { useAdminForm } from './hooks/use-admin-form';
 export { useAdminSaving } from './hooks/use-admin-saving';
 export { ADMINS_QUERY_KEY, useAdmins } from './hooks/use-admins';

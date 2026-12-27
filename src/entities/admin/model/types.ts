@@ -5,7 +5,15 @@ export type Admin = AuthUser;
 
 export type AdminFormValues = RegisterValues;
 
-export interface AdminListParams {
+export interface AdminFilters {
+  search: string;
+  orderId: string;
+  userId: string;
+}
+
+export type AdminFilterParams = Partial<AdminFilters>;
+
+export interface AdminListParams extends AdminFilterParams {
   page: number;
   pageSize: number;
 }

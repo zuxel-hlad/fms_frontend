@@ -6,6 +6,7 @@ import { admin, tokens } from '@tests/session';
 
 import type { Admin } from '@/entities/admin';
 import { deleteAdmin, getAdmins } from '@/entities/admin/api/admin-api';
+import type { AdminListParams } from '@/entities/admin/model/types';
 import { registerAdmin } from '@/entities/auth/api/auth-api';
 import { updatePersonalData } from '@/entities/user/api/user-api';
 import { AdminsSection } from '@/pages/admins/ui/admins-section';
@@ -23,6 +24,8 @@ vi.mock('@/entities/user/api/user-api', () => ({
 beforeEach(() => {
   vi.mocked(getAdmins).mockReset();
 });
+
+const lastRequest = (): AdminListParams | undefined => vi.mocked(getAdmins).mock.lastCall?.[0];
 
 const findRow = (name: RegExp): Promise<HTMLElement> => screen.findByRole('row', { name });
 
@@ -94,7 +97,7 @@ test('shows a new administrator on the first page', async () => {
   vi.mocked(getAdmins).mockImplementation(({ page }) =>
     Promise.resolve(createPagedAdmins(page === 1 ? [olena] : [admin], page, 9)),
   );
-  renderWithProviders(<AdminsSection />, '/admins?page=2');
+  renderWithProviders(<AdminsSection />, '/admins?page=2&search=a');
   await findRow(/Марія Савчук/);
 
   await userEvent.click(getAddButton());
@@ -106,6 +109,7 @@ test('shows a new administrator on the first page', async () => {
 
   expect(await findRow(/Олена Коваль/)).toBeInTheDocument();
   await expectDialogClosed('dialog');
+  expect(lastRequest()).toEqual({ page: 1, pageSize: 8 });
   await waitFor(() => expect(getAddButton()).toHaveFocus());
 });
 
@@ -146,4 +150,34 @@ test('opens the previous page after the last row of the last page is deleted', a
   expect(await findRow(/Марія Савчук/)).toBeInTheDocument();
   expect(screen.queryByText('Олена Коваль')).not.toBeInTheDocument();
   await waitFor(() => expect(getAddButton()).toHaveFocus());
+});
+
+test('opens the list with the filters from the address', async () => {
+  vi.mocked(getAdmins).mockResolvedValue(createPagedAdmins([olena], 2, 9));
+  renderWithProviders(<AdminsSection />, '/admins?search=%2B380%2067&orderId=12&userId=abc&page=2');
+
+  await findRow(/Олена Коваль/);
+
+  expect(lastRequest()).toEqual({ search: '+38067', orderId: '12', page: 2, pageSize: 8 });
+  expect(screen.getByRole('searchbox', { name: 'Пошук' })).toHaveValue('+380 67');
+  expect(screen.getByRole('link', { name: 'Попередня сторінка' }).getAttribute('href')).toContain('orderId=12');
+});
+
+test('searches from the first page and shows everyone again after a reset', async () => {
+  vi.mocked(getAdmins).mockImplementation(({ search, page }) =>
+    Promise.resolve(search ? createPagedAdmins([]) : createPagedAdmins([olena], page, 9)),
+  );
+  renderWithProviders(<AdminsSection />, '/admins?page=2');
+  await findRow(/Олена Коваль/);
+
+  await userEvent.type(screen.getByRole('searchbox', { name: 'Пошук' }), 'Іван');
+  const heading = await screen.findByRole('heading', { name: 'Нікого не знайдено' });
+  expect(lastRequest()).toEqual({ search: 'Іван', page: 1, pageSize: 8 });
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+  await userEvent.click(within(heading.closest('section') as HTMLElement).getByRole('button', { name: 'Скинути' }));
+
+  expect(await findRow(/Олена Коваль/)).toBeInTheDocument();
+  expect(screen.getByRole('searchbox', { name: 'Пошук' })).toHaveValue('');
+  expect(getAddButton()).toHaveFocus();
 });

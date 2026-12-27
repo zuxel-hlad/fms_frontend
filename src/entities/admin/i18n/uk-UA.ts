@@ -13,5 +13,10 @@ export default {
     created: 'Адміністратора додано',
     deleted: 'Адміністратора видалено',
     missing: 'Цього адміністратора вже видалено',
+    searchHint: 'Ім’я, email або телефон',
+    orderId: 'ID замовлення',
+    userId: 'ID клієнта',
+    nothingFound: 'Нікого не знайдено',
+    nothingFoundText: 'Змініть запит або скиньте фільтри.',
   },
 };

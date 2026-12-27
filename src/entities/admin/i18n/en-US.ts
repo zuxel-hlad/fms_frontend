@@ -13,5 +13,10 @@ export default {
     created: 'Administrator added',
     deleted: 'Administrator deleted',
     missing: 'This administrator has already been deleted',
+    searchHint: 'Name, email or phone',
+    orderId: 'Order ID',
+    userId: 'Client ID',
+    nothingFound: 'Nobody found',
+    nothingFoundText: 'Change the search or reset the filters.',
   },
 };
