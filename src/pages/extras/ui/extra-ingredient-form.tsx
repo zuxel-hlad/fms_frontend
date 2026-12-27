@@ -3,8 +3,7 @@ import { useTranslations } from 'use-intl';
 
 import { type ExtraIngredient, useExtraIngredientForm } from '@/entities/extra-ingredient';
 import { ActionButton, FormField } from '@/shared/kit';
-
-const parseNumber = (value: string | number): number => (String(value).trim() ? Number(value) : NaN);
+import { parseNumber } from '@/shared/lib/parse-number';
 
 interface ExtraIngredientFormProps {
   extraIngredient?: ExtraIngredient;

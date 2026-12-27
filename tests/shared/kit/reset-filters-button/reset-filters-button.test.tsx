@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@tests/providers';
 
-import { ResetFiltersButton } from '@/pages/admins/ui/reset-filters-button';
+import { ResetFiltersButton } from '@/shared/kit';
 
 test.each([
   [true, 1],

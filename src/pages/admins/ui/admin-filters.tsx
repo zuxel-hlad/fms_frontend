@@ -3,11 +3,10 @@ import { Fragment, type JSX, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { useAdminFilters } from '@/entities/admin';
-import { FilterField } from '@/shared/kit';
+import { FilterField, ResetFiltersButton } from '@/shared/kit';
 
 import { AdminFiltersDialog } from './admin-filters-dialog';
 import { AdminIdFields } from './admin-id-fields';
-import { ResetFiltersButton } from './reset-filters-button';
 
 export function AdminFilters(): JSX.Element {
   const t = useTranslations();

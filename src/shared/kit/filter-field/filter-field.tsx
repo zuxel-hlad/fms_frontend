@@ -8,18 +8,18 @@ import { Input } from '@/shared/ui/input';
 
 import { useDelayedText } from './use-delayed-text';
 
-const ID_MAX_LENGTH = 9;
+const INTEGER_MAX_LENGTH = 9;
 
 const APPLY_KEYS = ['Enter', 'Escape'];
 
-const keepId = (text: string): string => text.replace(/\D/g, '').replace(/^0+/, '');
+const keepInteger = (text: string): string => text.replace(/\D/g, '').replace(/^0+/, '');
 
 interface FilterFieldProps {
   label: string;
   value: string;
   icon?: LucideIcon;
   placeholder?: string;
-  isId?: boolean;
+  isInteger?: boolean;
   className?: string;
   onApply: (value: string) => void;
 }
@@ -29,7 +29,7 @@ export function FilterField({
   value,
   icon: Icon,
   placeholder,
-  isId = false,
+  isInteger = false,
   className,
   onApply,
 }: FilterFieldProps): JSX.Element {
@@ -39,7 +39,7 @@ export function FilterField({
   const { text, setText, applyText, clearText } = useDelayedText(value, onApply);
 
   const changeText = ({ target }: ChangeEvent<HTMLInputElement>): void =>
-    setText(isId ? keepId(target.value) : target.value);
+    setText(isInteger ? keepInteger(target.value) : target.value);
 
   const clearField = (): void => {
     clearText();
@@ -70,9 +70,9 @@ export function FilterField({
         <Input
           ref={inputRef}
           id={id}
-          type={isId ? 'text' : 'search'}
-          inputMode={isId ? 'numeric' : undefined}
-          maxLength={isId ? ID_MAX_LENGTH : undefined}
+          type={isInteger ? 'text' : 'search'}
+          inputMode={isInteger ? 'numeric' : undefined}
+          maxLength={isInteger ? INTEGER_MAX_LENGTH : undefined}
           autoComplete="off"
           placeholder={placeholder}
           value={text}

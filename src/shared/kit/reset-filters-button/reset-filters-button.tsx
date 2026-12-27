@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { ActionButton } from '@/shared/kit';
+import { ActionButton } from '@/shared/kit/action-button';
 import { cn } from '@/shared/lib/utils';
 
 interface ResetFiltersButtonProps {
