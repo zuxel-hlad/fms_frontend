@@ -17,6 +17,8 @@ export const andrii: Client = {
   bonuses: 0,
 };
 
+export const indebtedClient: Client = { ...olena, bonuses: -50 };
+
 export const createPagedClients = (content: Client[], page = 1, totalElements = content.length): PagedData<Client> => {
   const totalPages = Math.ceil(totalElements / 8);
 
