@@ -3,9 +3,9 @@ import { type JSX, useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import type { ExtraIngredient } from '@/entities/extra-ingredient';
-import { type Order, useOrderForm } from '@/entities/order';
+import { type Order, ORDER_BONUSES, useOrderForm } from '@/entities/order';
 import type { Pizza } from '@/entities/pizza';
-import { ActionButton, ChoiceGroup, FormField } from '@/shared/kit';
+import { ActionButton, ChoiceGroup, FormField, WarningNote } from '@/shared/kit';
 
 import { OrderClientField } from './order-client-field';
 import { OrderPizzaRow } from './order-pizza-row';
@@ -27,6 +27,8 @@ export function OrderForm({ order, pizzas, extraIngredients, onSaved, onCancel }
     pizzaRows,
     paymentTypes,
     isExtraRemoved,
+    isPaymentBonusGranted,
+    isPaymentBonusRevoked,
     isPizzasLocked,
     isUnchanged,
     isSaving,
@@ -84,6 +86,8 @@ export function OrderForm({ order, pizzas, extraIngredients, onSaved, onCancel }
         choices={paymentChoices}
         disabled={isSaving}
       />
+      {isPaymentBonusGranted && <WarningNote>{t('order.bonusesEarned', { count: ORDER_BONUSES })}</WarningNote>}
+      {isPaymentBonusRevoked && <WarningNote>{t('order.bonusesRevokedText', { count: ORDER_BONUSES })}</WarningNote>}
       <fieldset className="flex min-w-0 flex-col gap-3">
         <legend className="mb-2 text-sm font-bold">{t('order.pizzas')}</legend>
         {pizzasNote && <p className="text-sm text-muted-foreground">{pizzasNote}</p>}

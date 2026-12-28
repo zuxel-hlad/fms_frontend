@@ -1,7 +1,14 @@
 import { createToken, signIn, tokens } from '@tests/session';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 
-import { apiRequest, getRefreshToken, interceptedApiRequest, removeTokens, saveToken } from '@/shared/api';
+import {
+  apiRequest,
+  getRefreshToken,
+  interceptedApiRequest,
+  onTokenChange,
+  removeTokens,
+  saveToken,
+} from '@/shared/api';
 import { publicInstance } from '@/shared/api/api-request';
 import { interceptedInstance } from '@/shared/api/intercepted-api-request';
 import { getAccessToken } from '@/shared/api/tokens';
@@ -123,12 +130,84 @@ test('keeps the refresh token on a server error and renews again next time', asy
   expect(publicAdapter).toHaveBeenCalledTimes(2);
 });
 
-test('removes the tokens when the server rejects the access token', async () => {
+test('renews a rejected access token and repeats the request with the same body', async () => {
+  signIn();
+  protectedAdapter.mockImplementationOnce((config) => reject(config, 401));
+
+  await expect(interceptedApiRequest({ method: 'POST', url: '/data', data: { id: 1 } })).resolves.toBe('data');
+
+  const sentRequests = protectedAdapter.mock.calls.map(([{ method, data, headers }]) => [
+    method,
+    data,
+    headers.Authorization,
+  ]);
+  expect(sentRequests).toEqual([
+    ['post', '{"id":1}', `Token ${tokens.access.token}`],
+    ['post', '{"id":1}', `Token ${renewedToken.token}`],
+  ]);
+  expect(getRefreshToken()).toBe(tokens.refresh.token);
+});
+
+test('renews the rejected access token once for parallel requests', async () => {
+  signIn();
+  protectedAdapter.mockImplementation((config) =>
+    config.headers.Authorization === `Token ${renewedToken.token}`
+      ? Promise.resolve(respond(config, 'data'))
+      : reject(config, 401),
+  );
+
+  await expect(Promise.all([getData(), getData()])).resolves.toEqual(['data', 'data']);
+
+  expect(publicAdapter).toHaveBeenCalledTimes(1);
+  expect(protectedAdapter).toHaveBeenCalledTimes(4);
+});
+
+test('ends the session when the access token is rejected and there is nothing to renew it with', async () => {
+  saveToken(ACCESS_TOKEN, tokens.access);
+  protectedAdapter.mockImplementation((config) => reject(config, 401));
+  const listener = vi.fn();
+  const unsubscribe = onTokenChange(listener);
+
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(protectedAdapter).toHaveBeenCalledOnce();
+  expect(publicAdapter).not.toHaveBeenCalled();
+  expect(listener).toHaveBeenCalledWith(expect.objectContaining({ name: REFRESH_TOKEN, value: undefined }));
+  unsubscribe();
+});
+
+test('does not repeat a rejected request after a logout', async () => {
+  signIn();
+  protectedAdapter.mockImplementation((config) => {
+    removeTokens();
+
+    return reject(config, 401);
+  });
+
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(protectedAdapter).toHaveBeenCalledOnce();
+  expect(publicAdapter).not.toHaveBeenCalled();
+});
+
+test('keeps the session when the renewal after a rejected request fails on the server', async () => {
+  signIn();
+  protectedAdapter.mockImplementation((config) => reject(config, 401));
+  publicAdapter.mockImplementation((config) => reject(config, 500));
+
+  await expect(getData()).rejects.toThrow('rejected');
+
+  expect(protectedAdapter).toHaveBeenCalledOnce();
+  expect(getRefreshToken()).toBe(tokens.refresh.token);
+});
+
+test('removes the tokens when the server rejects the renewed access token too', async () => {
   signIn();
   protectedAdapter.mockImplementation((config) => reject(config, 401));
 
   await expect(getData()).rejects.toThrow('rejected');
 
+  expect(protectedAdapter).toHaveBeenCalledTimes(2);
   expect(getAccessToken()).toBeUndefined();
   expect(getRefreshToken()).toBeUndefined();
 });
@@ -143,6 +222,7 @@ test('keeps a new session when the access token of the old one is rejected late'
 
   await expect(getData()).rejects.toThrow('rejected');
 
+  expect(protectedAdapter).toHaveBeenCalledOnce();
   expect(getRefreshToken()).toBe(newRefreshToken.token);
 });
 

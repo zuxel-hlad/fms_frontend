@@ -3,14 +3,25 @@ import { type JSX, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { useTranslations } from 'use-intl';
 
-import { type Order, type OrderStatus, useChangeOrderStatus, useOrderFilters, useOrders } from '@/entities/order';
+import {
+  isBonusRevoked,
+  isPaymentConfirmed,
+  type Order,
+  type OrderStatus,
+  type OrderStatusChange,
+  useChangeOrderStatus,
+  useOrderFilters,
+  useOrders,
+} from '@/entities/order';
 import { PAGE_SIZE } from '@/shared/config';
 import { ActionButton, AddButton, ListMessage, Pagination } from '@/shared/kit';
 import { getListState } from '@/shared/lib/list-state';
 import { getPage, getPageSearch } from '@/shared/lib/page-param';
 
+import { OrderBonusDialog } from './order-bonus-dialog';
 import { OrderFilters } from './order-filters';
 import { OrderFormDialog } from './order-form-dialog';
+import { OrderPaymentDialog } from './order-payment-dialog';
 import { OrderRow } from './order-row';
 import { OrdersSkeleton } from './orders-skeleton';
 import { OrdersTable } from './orders-table';
@@ -25,9 +36,10 @@ export function OrdersSection(): JSX.Element {
     page,
     pageSize: PAGE_SIZE,
   });
-  const { changeStatus, isStatusChanging } = useChangeOrderStatus();
   const [editedOrder, setEditedOrder] = useState<Order | undefined>(undefined);
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
+  const [statusChange, setStatusChange] = useState<OrderStatusChange | undefined>(undefined);
+  const [isStatusDialogOpen, setIsStatusDialogOpen] = useState<boolean>(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const changedOrderIdRef = useRef<number | undefined>(undefined);
 
@@ -39,9 +51,24 @@ export function OrdersSection(): JSX.Element {
     isPreviousShown: isPreviousOrdersShown,
   });
 
-  const changeOrderStatus = (order: Order, status: OrderStatus): void => {
-    changedOrderIdRef.current = order.id;
-    changeStatus({ order, status });
+  const closeStatusDialog = (): void => setIsStatusDialogOpen(false);
+
+  const { changeStatus, isStatusChanging } = useChangeOrderStatus(closeStatusDialog);
+
+  const sendStatusChange = (change: OrderStatusChange): void => {
+    changedOrderIdRef.current = change.order.id;
+    changeStatus(change);
+  };
+
+  const selectStatus = (order: Order, status: OrderStatus): void => {
+    const change = { order, status };
+    setStatusChange(change);
+
+    if (isPaymentConfirmed(change) || isBonusRevoked(change)) {
+      setIsStatusDialogOpen(true);
+    } else {
+      sendStatusChange(change);
+    }
   };
 
   const restoreFocus = useEffectEvent((): void => {
@@ -81,10 +108,10 @@ export function OrdersSection(): JSX.Element {
     addButtonRef.current?.focus();
   };
 
-  const getFocusAfterClose = (): HTMLElement | boolean | null => {
-    const isEditedListed = pagedOrders?.content.some(({ id }) => id === editedOrder?.id);
+  const getFocusAfterClose = (closedOrder?: Order): HTMLElement | boolean | null => {
+    const isClosedListed = pagedOrders?.content.some(({ id }) => id === closedOrder?.id);
 
-    return isEditedListed || addButtonRef.current;
+    return isClosedListed || addButtonRef.current;
   };
 
   const addButton = (
@@ -145,7 +172,7 @@ export function OrdersSection(): JSX.Element {
                 order={order}
                 isStatusChanging={isStatusChanging}
                 onEdit={openEditForm}
-                onStatusChange={changeOrderStatus}
+                onStatusChange={selectStatus}
               />
             ))}
           </OrdersTable>
@@ -160,10 +187,30 @@ export function OrdersSection(): JSX.Element {
       <OrderFormDialog
         order={editedOrder}
         isOpen={isFormOpen}
-        finalFocus={getFocusAfterClose}
+        finalFocus={() => getFocusAfterClose(editedOrder)}
         onSaved={finishSaving}
         onClose={closeForm}
       />
+      {statusChange && (
+        <>
+          <OrderPaymentDialog
+            change={statusChange}
+            isOpen={isStatusDialogOpen && isPaymentConfirmed(statusChange)}
+            isPending={isStatusChanging}
+            finalFocus={() => getFocusAfterClose(statusChange.order)}
+            onConfirm={sendStatusChange}
+            onClose={closeStatusDialog}
+          />
+          <OrderBonusDialog
+            change={statusChange}
+            isOpen={isStatusDialogOpen && isBonusRevoked(statusChange)}
+            isPending={isStatusChanging}
+            finalFocus={() => getFocusAfterClose(statusChange.order)}
+            onConfirm={sendStatusChange}
+            onClose={closeStatusDialog}
+          />
+        </>
+      )}
     </div>
   );
 }

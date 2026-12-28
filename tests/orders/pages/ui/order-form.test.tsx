@@ -318,3 +318,25 @@ test('does not warn when every extra is on the menu', () => {
 
   expect(screen.queryByText(/Деяких добавок уже немає в меню/)).not.toBeInTheDocument();
 });
+
+test.each([
+  [PaymentType.ONLINE, 'Готівка', 'Онлайн', /спишеться 100 бонусів/],
+  [PaymentType.CASH, 'Онлайн', 'Готівка', /отримає 100 бонусів/],
+])('warns that a paid %s order changes the bonuses with its payment type', async (paymentType, next, initial, text) => {
+  renderEditForm({ ...editedOrder, status: OrderStatus.PAID, paymentType });
+  expect(screen.queryByRole('note')).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('radio', { name: next }));
+  expect(screen.getByRole('note')).toHaveTextContent(text);
+
+  await userEvent.click(screen.getByRole('radio', { name: initial }));
+  expect(screen.queryByRole('note')).not.toBeInTheDocument();
+});
+
+test('does not mention bonuses in a paid order of a guest', async () => {
+  renderEditForm({ ...editedOrder, status: OrderStatus.PAID, paymentType: PaymentType.ONLINE, userId: null });
+
+  await userEvent.click(screen.getByRole('radio', { name: 'Готівка' }));
+
+  expect(screen.queryByRole('note')).not.toBeInTheDocument();
+});

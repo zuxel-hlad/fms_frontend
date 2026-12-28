@@ -26,6 +26,8 @@ export type OrderValues = z.infer<typeof orderSchema>;
 
 export type OrderedPizzaValues = OrderValues['pizzas'][number];
 
+export type OrderPaymentValues = Pick<OrderValues, 'paymentType'>;
+
 export interface OrderedPizzaRow {
   key: string;
   pizzaError?: string;
@@ -76,6 +78,7 @@ export interface OrderChanges extends Partial<OrderRequest> {
 export interface OrderStatusChange {
   order: Order;
   status: OrderStatus;
+  paymentType?: PaymentType;
 }
 
 export interface OrderFilters {

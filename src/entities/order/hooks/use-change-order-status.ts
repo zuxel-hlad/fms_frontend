@@ -13,9 +13,9 @@ interface ChangeOrderStatusState {
   isStatusChanging: boolean;
 }
 
-export function useChangeOrderStatus(): ChangeOrderStatusState {
+export function useChangeOrderStatus(onFinish: () => void): ChangeOrderStatusState {
   const t = useTranslations<'order'>('order');
-  const { finishWithSuccess, finishWithError, handleRequestError } = useOrderResult();
+  const { finishWithSuccess, finishWithError, handleRequestError } = useOrderResult(onFinish);
 
   const handleChangeError = async (error: Error): Promise<void> => {
     if (isBonusesLacking(error)) {
@@ -28,7 +28,8 @@ export function useChangeOrderStatus(): ChangeOrderStatusState {
   };
 
   const { mutate: changeStatus, isPending: isStatusChanging } = useMutation<Order, Error, OrderStatusChange>({
-    mutationFn: ({ order, status }) => updateOrder(order.id, { status, expectedUpdatedAt: order.updatedAt }),
+    mutationFn: ({ order, status, paymentType }) =>
+      updateOrder(order.id, { status, paymentType, expectedUpdatedAt: order.updatedAt }),
     onSuccess: () => finishWithSuccess(t('statusChanged')),
     onError: handleChangeError,
   });

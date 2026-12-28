@@ -1,9 +1,9 @@
-import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig, isAxiosError } from 'axios';
+import axios, { type AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig, isAxiosError } from 'axios';
 
 import { ACCESS_TOKEN, API_CONFIG } from '@/shared/config';
 
 import { renewAccessToken } from './renew-access-token';
-import { getAccessToken, getRefreshToken, removeTokens, saveToken } from './tokens';
+import { getAccessToken, getRefreshToken, removeAccessToken, removeTokens, saveToken } from './tokens';
 import type { Token } from './types';
 
 export const interceptedInstance = axios.create(API_CONFIG);
@@ -13,10 +13,13 @@ let pendingRenewal: Promise<string> | undefined;
 const isRenewalRejected = (error: unknown): boolean =>
   isAxiosError(error) && [400, 401].includes(error.response?.status ?? 0);
 
+const isUnauthorized = (error: unknown): error is AxiosError => isAxiosError(error) && error.response?.status === 401;
+
 const isAccessTokenRejected = (error: unknown): boolean =>
-  isAxiosError(error) &&
-  error.response?.status === 401 &&
-  error.config?.headers.Authorization === `Token ${getAccessToken()}`;
+  isUnauthorized(error) && error.config?.headers.Authorization === `Token ${getAccessToken()}`;
+
+const isSessionKept = (refreshToken: string | undefined): boolean =>
+  refreshToken !== undefined && getRefreshToken() === refreshToken;
 
 const saveRenewedToken = (refreshToken: string, access: Token): void => {
   if (getRefreshToken() === refreshToken) {
@@ -73,18 +76,37 @@ interceptedInstance.interceptors.request.use(async (config): Promise<InternalAxi
   return config;
 });
 
-interceptedInstance.interceptors.response.use(
-  (response) => response,
-  (error: unknown) => {
+const dropRejectedToken = (): void => (getRefreshToken() ? removeAccessToken() : removeTokens());
+
+const sendRequest = async <T>(config: AxiosRequestConfig): Promise<T> => {
+  const response = await interceptedInstance<T>(config);
+  return response.data;
+};
+
+const retryRequest = async <T>(config: AxiosRequestConfig): Promise<T> => {
+  try {
+    return await sendRequest<T>(config);
+  } catch (error) {
     if (isAccessTokenRejected(error)) {
       removeTokens();
     }
 
-    return Promise.reject(error);
-  },
-);
+    throw error;
+  }
+};
 
 export const interceptedApiRequest = async <T>(config: AxiosRequestConfig): Promise<T> => {
-  const response = await interceptedInstance<T>(config);
-  return response.data;
+  const refreshToken = getRefreshToken();
+
+  try {
+    return await sendRequest<T>(config);
+  } catch (error) {
+    if (isAccessTokenRejected(error)) {
+      dropRejectedToken();
+    }
+
+    if (isUnauthorized(error) && isSessionKept(refreshToken)) return retryRequest<T>(config);
+
+    throw error;
+  }
 };
