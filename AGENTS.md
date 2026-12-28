@@ -6,6 +6,23 @@ This file is maintained in English.
 
 Reply in the language the user wrote in.
 
+## Project
+
+FMS (Food Management System) is the admin panel of the HotBox pizzeria and a future CRM. Only administrators sign in; the customer site is a separate product.
+
+| Page       | What an administrator does                                                              |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `/orders`  | Finds, creates and edits orders, changes their status                                   |
+| `/pizzas`  | Finds, creates, edits and deletes pizzas                                                |
+| `/extras`  | Creates, edits and deletes extra ingredients                                            |
+| `/clients` | Finds, creates and edits clients; bonuses are only editable after the client is created |
+| `/admins`  | Finds, creates, edits and deletes administrators                                        |
+| `/profile` | Edits their own data and changes the password                                           |
+
+The data comes from the HotBox backend, a separate repository. Its API is described at `/docs` of the backend address, as JSON at `/docs-json`. Check a request there before writing it: the backend rejects unknown fields.
+
+Update this section when a page or an action is added.
+
 ## Stack
 
 Keep this section up to date as the stack changes.
