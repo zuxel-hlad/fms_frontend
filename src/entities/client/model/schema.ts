@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { registerSchema } from '@/entities/auth/@x/client';
 import type { ClientErrorKey } from '@/entities/client/model/types';
 import { personalDataSchema } from '@/entities/user/@x/client';
 import { PHONE_SEPARATORS } from '@/shared/config';
@@ -22,3 +23,7 @@ export const clientSchema = z.object({
     .refine(isPhoneAllowed, { error: (): ClientErrorKey => 'form.phoneInvalid' }),
   bonuses: z.int32(bonusesError).nonnegative(bonusesError),
 });
+
+export const newClientSchema = clientSchema.extend({ password: registerSchema.shape.password });
+
+export const editedClientSchema = clientSchema.extend({ password: z.string() });

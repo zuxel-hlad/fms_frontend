@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { type Client, useClientFilters, useClients } from '@/entities/client';
 import { PAGE_SIZE } from '@/shared/config';
-import { ActionButton, ListMessage, Pagination } from '@/shared/kit';
+import { ActionButton, AddButton, ListMessage, Pagination } from '@/shared/kit';
 import { getListState } from '@/shared/lib/list-state';
 import { getPage, getPageSearch } from '@/shared/lib/page-param';
 
@@ -27,7 +27,7 @@ export function ClientsSection(): JSX.Element {
   });
   const [selectedClient, setSelectedClient] = useState<Client | undefined>(undefined);
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   const { lastPage, isPageMissing, isListFilled, isNothingFound, isListEmpty, isListLoading } = getListState({
     pagedData: pagedClients,
@@ -37,31 +37,54 @@ export function ClientsSection(): JSX.Element {
     isPreviousShown: isPreviousClientsShown,
   });
 
-  const openForm = (client: Client): void => {
+  const openCreateForm = (): void => {
+    setSelectedClient(undefined);
+    setIsFormOpen(true);
+  };
+
+  const openEditForm = (client: Client): void => {
     setSelectedClient(client);
     setIsFormOpen(true);
   };
 
-  const focusSection = (): void => sectionRef.current?.focus();
+  const closeForm = (): void => setIsFormOpen(false);
+
+  const finishSaving = (): void => {
+    closeForm();
+
+    if (!selectedClient) {
+      resetFilters();
+    }
+  };
 
   const showEveryone = (): void => {
     resetFilters();
-    focusSection();
+    addButtonRef.current?.focus();
   };
 
   const getFocusAfterClose = (): HTMLElement | boolean | null => {
     const isSelectedListed = pagedClients?.content.some(({ id }) => id === selectedClient?.id);
 
-    return isSelectedListed || sectionRef.current;
+    return isSelectedListed || addButtonRef.current;
   };
 
-  return (
-    <div
-      ref={sectionRef}
-      tabIndex={-1}
-      className="flex flex-col gap-4 outline-none"
+  const addButton = (
+    <AddButton
+      ref={addButtonRef}
+      onClick={openCreateForm}
     >
-      {!isListEmpty && <ClientFilters />}
+      {t('client.add')}
+    </AddButton>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!isListEmpty && (
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
+          <ClientFilters />
+          <div className="self-end">{addButton}</div>
+        </div>
+      )}
       {isPageMissing && (
         <Navigate
           replace
@@ -90,7 +113,9 @@ export function ClientsSection(): JSX.Element {
         <ListMessage
           Icon={UserRound}
           title={t('client.empty')}
-        />
+        >
+          {addButton}
+        </ListMessage>
       )}
       {pagedClients && isListFilled && (
         <>
@@ -99,7 +124,7 @@ export function ClientsSection(): JSX.Element {
               <ClientRow
                 key={client.id}
                 client={client}
-                onEdit={openForm}
+                onEdit={openEditForm}
               />
             ))}
           </ClientsTable>
@@ -111,14 +136,13 @@ export function ClientsSection(): JSX.Element {
           />
         </>
       )}
-      {selectedClient && (
-        <ClientFormDialog
-          client={selectedClient}
-          isOpen={isFormOpen}
-          finalFocus={getFocusAfterClose}
-          onClose={() => setIsFormOpen(false)}
-        />
-      )}
+      <ClientFormDialog
+        client={selectedClient}
+        isOpen={isFormOpen}
+        finalFocus={getFocusAfterClose}
+        onSaved={finishSaving}
+        onClose={closeForm}
+      />
     </div>
   );
 }

@@ -4,12 +4,16 @@ import { andrii, createPagedClients, olena } from '@tests/client/fixtures';
 import { renderWithProviders } from '@tests/providers';
 
 import type { Client } from '@/entities/client';
-import { getClients, updateClient } from '@/entities/client/api/client-api';
+import { createClient, getClients, updateClient } from '@/entities/client/api/client-api';
 import type { ClientListParams } from '@/entities/client/model/types';
 import { ClientsSection } from '@/pages/clients/ui/clients-section';
 import type { PagedData } from '@/shared/api';
 
-vi.mock('@/entities/client/api/client-api', () => ({ getClients: vi.fn(), updateClient: vi.fn() }));
+vi.mock('@/entities/client/api/client-api', () => ({
+  createClient: vi.fn(),
+  getClients: vi.fn(),
+  updateClient: vi.fn(),
+}));
 
 vi.mock('@/shared/kit/toast', () => ({ showErrorToast: vi.fn(), showSuccessToast: vi.fn(), Toaster: vi.fn() }));
 
@@ -19,6 +23,8 @@ beforeEach(() => {
 });
 
 const lastRequest = (): ClientListParams | undefined => vi.mocked(getClients).mock.lastCall?.[0];
+
+const getAddButton = (): HTMLElement => screen.getByRole('button', { name: 'Додати клієнта' });
 
 const findRow = (name: RegExp): Promise<HTMLElement> => screen.findByRole('row', { name });
 
@@ -44,12 +50,15 @@ test('offers to load the list again after a failure', async () => {
   expect(await findRow(/Олена/)).toBeInTheDocument();
 });
 
-test('says that there are no clients yet and hides the filters', async () => {
+test('offers to add the first client and hides the filters', async () => {
   vi.mocked(getClients).mockResolvedValue(createPagedClients([]));
   renderWithProviders(<ClientsSection />);
 
   expect(await screen.findByRole('heading', { name: 'Клієнтів ще немає' })).toBeInTheDocument();
   expect(screen.queryByRole('search')).not.toBeInTheDocument();
+
+  await userEvent.click(getAddButton());
+  expect(await screen.findByRole('dialog', { name: 'Новий клієнт' })).toBeInTheDocument();
 });
 
 test('opens the next page with the same filters and dims the list until it is loaded', async () => {
@@ -90,6 +99,26 @@ test('shows all clients again after an empty search is reset', async () => {
 
   expect(await findRow(/Олена/)).toBeInTheDocument();
   expect(screen.getByRole('searchbox', { name: 'Пошук' })).toHaveValue('');
+  expect(getAddButton()).toHaveFocus();
+});
+
+test('shows a new client on the first page', async () => {
+  vi.mocked(createClient).mockResolvedValue(olena);
+  vi.mocked(getClients).mockImplementation(({ page }) =>
+    Promise.resolve(createPagedClients(page === 1 ? [olena] : [andrii], page, 9)),
+  );
+  renderWithProviders(<ClientsSection />, '/clients?page=2&search=а');
+  await findRow(/Андрій/);
+
+  await userEvent.click(getAddButton());
+  await userEvent.type(await screen.findByLabelText('Ім’я'), 'Олена');
+  await userEvent.type(screen.getByLabelText('Email'), olena.email);
+  await userEvent.type(screen.getByLabelText('Пароль'), 'secret-password{Enter}');
+
+  expect(await findRow(/Олена/)).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(lastRequest()).toEqual({ page: 1, pageSize: 8 });
+  await waitFor(() => expect(getAddButton()).toHaveFocus());
 });
 
 test('edits a client and keeps the focus on the page when the client leaves the list', async () => {
@@ -105,5 +134,6 @@ test('edits a client and keeps the focus on the page when the client leaves the 
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(updateClient).toHaveBeenCalledExactlyOnceWith(olena.id, { bonuses: 12500, expectedBonuses: olena.bonuses });
   expect(screen.queryByRole('row', { name: /Олена/ })).not.toBeInTheDocument();
-  expect(document.body).not.toHaveFocus();
+  expect(lastRequest()).toEqual({ search: 'о', page: 1, pageSize: 8 });
+  await waitFor(() => expect(getAddButton()).toHaveFocus());
 });

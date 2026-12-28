@@ -1,8 +1,12 @@
 import type { z } from 'zod';
 
-import type { clientSchema } from '@/entities/client/model/schema';
+import type { clientSchema, newClientSchema } from '@/entities/client/model/schema';
 
 export type ClientValues = z.infer<typeof clientSchema>;
+
+export type ClientFormValues = z.infer<typeof newClientSchema>;
+
+export type NewClient = Omit<ClientFormValues, 'bonuses'>;
 
 export interface Client extends ClientValues {
   id: number;

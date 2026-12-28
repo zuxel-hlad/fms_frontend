@@ -10,7 +10,10 @@ export function ClientFilters(): JSX.Element {
   const { filters, changeFilter } = useClientFilters();
 
   return (
-    <div role="search">
+    <div
+      role="search"
+      className="min-w-0 flex-1"
+    >
       <FilterField
         label={t('kit.search')}
         icon={Search}
