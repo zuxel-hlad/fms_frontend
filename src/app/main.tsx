@@ -1,21 +1,26 @@
 import './styles/index.css';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 
-import { I18nProvider } from './i18n/i18n-provider';
-import { router } from './router';
+import { Toaster } from '@/shared/kit';
 
-const queryClient = new QueryClient();
+import { TokenProvider } from './auth/token-provider';
+import { I18nProvider } from './i18n/i18n-provider';
+import { queryClient } from './query-client';
+import { router } from './router';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <TokenProvider>
+          <RouterProvider router={router} />
+        </TokenProvider>
       </QueryClientProvider>
+      <Toaster />
     </I18nProvider>
   </StrictMode>,
 );

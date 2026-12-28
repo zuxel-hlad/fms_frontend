@@ -4,7 +4,12 @@ import { defineConfig } from 'steiger';
 export default defineConfig([
   ...fsd.configs.recommended,
   {
-    // Imported file by file (@/shared/ui/button), so `shadcn add` needs no index.ts edits.
+    files: ['./src/{pages,widgets,features,entities}/*/hooks', './src/{pages,widgets,features,entities}/*/hooks/**'],
+    rules: {
+      'fsd/segments-by-purpose': 'off',
+    },
+  },
+  {
     files: ['./src/shared/ui/**', './src/shared/lib/**'],
     rules: {
       'fsd/public-api': 'off',

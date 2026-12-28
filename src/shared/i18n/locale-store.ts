@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { DEFAULT_LOCALE, isLocale, type Locale } from './setup';
+import { DEFAULT_LOCALE } from '@/shared/config';
+
+import { isLocale, type Locale } from './setup';
 
 interface LocaleState {
   locale: Locale;

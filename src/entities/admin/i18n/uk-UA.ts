@@ -1,0 +1,22 @@
+export default {
+  admin: {
+    list: 'Адміністратори',
+    admin: 'Адміністратор',
+    you: 'Це ви',
+    loadFailed: 'Не вдалося завантажити адміністраторів',
+    add: 'Додати адміністратора',
+    actions: 'Дії з адміністратором «{firstName} {lastName}»',
+    newTitle: 'Новий адміністратор',
+    editTitle: 'Редагування · {firstName} {lastName}',
+    deleteTitle: 'Видалити адміністратора «{firstName} {lastName}»?',
+    deleteText: 'Дію не можна скасувати. Замовлення, які оформив адміністратор, залишаться.',
+    created: 'Адміністратора додано',
+    deleted: 'Адміністратора видалено',
+    missing: 'Цього адміністратора вже видалено',
+    searchHint: 'Ім’я, email або телефон',
+    orderId: 'ID замовлення',
+    userId: 'ID клієнта',
+    nothingFound: 'Нікого не знайдено',
+    nothingFoundText: 'Змініть запит або скиньте фільтри.',
+  },
+};

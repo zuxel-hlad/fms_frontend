@@ -12,6 +12,18 @@
       content="width=device-width, initial-scale=1.0"
     />
     <title>FMS - Food Management System</title>
+    <script>
+      (() => {
+        let theme = null;
+        try {
+          theme = JSON.parse(localStorage.getItem('app-theme'))?.state?.theme;
+        } catch {
+          theme = null;
+        }
+        const isDark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
