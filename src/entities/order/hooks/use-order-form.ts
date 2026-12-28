@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { type Control, useFieldArray, useForm, type UseFormRegister } from 'react-hook-form';
+import { type Control, useFieldArray, useForm, type UseFormRegister, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { createOrder, updateOrder } from '@/entities/order/api/order-api';
 import { useOrderResult } from '@/entities/order/hooks/use-order-result';
+import { isBonusGranted, isBonusRevoked } from '@/entities/order/lib/order-bonuses';
 import { isOrderPartMissing, isPhoneRejected } from '@/entities/order/lib/order-rejection';
 import { getOrderChanges, getOrderRequest } from '@/entities/order/lib/order-request';
 import { getOrderValues, hasRemovedExtras, NEW_ORDER, NEW_PIZZA } from '@/entities/order/lib/order-values';
@@ -41,6 +42,8 @@ interface OrderFormState {
   pizzaRows: OrderedPizzaRow[];
   paymentTypes: PaymentType[];
   isExtraRemoved: boolean;
+  isPaymentBonusGranted: boolean;
+  isPaymentBonusRevoked: boolean;
   isPizzasLocked: boolean;
   isUnchanged: boolean;
   isSaving: boolean;
@@ -59,6 +62,7 @@ export function useOrderForm({ order, menuExtrasIds, onFinish }: OrderFormOption
     resolver: zodResolver(orderSchema),
     defaultValues: initialValues,
   });
+  const paymentType = useWatch<OrderValues, 'paymentType'>({ control, name: 'paymentType' });
   const { fields, append, remove: removePizza } = useFieldArray<OrderValues, 'pizzas'>({ control, name: 'pizzas' });
 
   const handleSaveError = async (error: Error): Promise<void> => {
@@ -103,6 +107,9 @@ export function useOrderForm({ order, menuExtrasIds, onFinish }: OrderFormOption
   const paymentTypes = getPaymentTypes(order);
   const isPizzasLocked = order !== undefined && order.status !== OrderStatus.PENDING;
   const isExtraRemoved = Boolean(order && hasRemovedExtras(order, menuExtrasIds));
+  const paymentChange = order && { order, status: order.status, paymentType };
+  const isPaymentBonusGranted = Boolean(paymentChange && isBonusGranted(paymentChange));
+  const isPaymentBonusRevoked = Boolean(paymentChange && isBonusRevoked(paymentChange));
   const isUnchanged = !formState.isDirty;
 
   const setClient = (client: OrderClient | null): void => {
@@ -126,6 +133,8 @@ export function useOrderForm({ order, menuExtrasIds, onFinish }: OrderFormOption
     pizzaRows,
     paymentTypes,
     isExtraRemoved,
+    isPaymentBonusGranted,
+    isPaymentBonusRevoked,
     isPizzasLocked,
     isUnchanged,
     isSaving,

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { andrii, olena } from '@tests/client/fixtures';
+import { andrii, indebtedClient, olena } from '@tests/client/fixtures';
 import { renderWithProviders } from '@tests/providers';
 
 import type { Client } from '@/entities/client';
@@ -35,4 +35,11 @@ test('shows no phone link without a phone', () => {
   renderRow(andrii);
 
   screen.getAllByRole('link').forEach((link) => expect(link).toHaveTextContent(andrii.email));
+});
+
+test('shows a negative balance in the column and under the name', () => {
+  renderRow(indebtedClient);
+
+  expect(screen.getAllByRole('cell')[3]).toHaveTextContent(/^-50$/);
+  expect(screen.getByText('-50 бон.')).toBeInTheDocument();
 });
