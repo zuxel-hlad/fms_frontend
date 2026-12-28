@@ -21,9 +21,13 @@ export const clientSchema = z.object({
     .string()
     .overwrite((phone) => phone.replace(PHONE_SEPARATORS, ''))
     .refine(isPhoneAllowed, { error: (): ClientErrorKey => 'form.phoneInvalid' }),
-  bonuses: z.int32(bonusesError).nonnegative(bonusesError),
+  bonuses: z.int32(bonusesError),
 });
 
 export const newClientSchema = clientSchema.extend({ password: registerSchema.shape.password });
 
-export const editedClientSchema = clientSchema.extend({ password: z.string() });
+export const getEditedClientSchema = (savedBonuses: number): typeof newClientSchema =>
+  newClientSchema.extend({
+    bonuses: clientSchema.shape.bonuses.refine((bonuses) => bonuses >= 0 || bonuses === savedBonuses, bonusesError),
+    password: z.string(),
+  });

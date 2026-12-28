@@ -8,7 +8,7 @@ import { createClient, updateClient } from '@/entities/client/api/client-api';
 import { CLIENTS_QUERY_KEY } from '@/entities/client/hooks/use-clients';
 import { getClientChanges } from '@/entities/client/lib/get-client-changes';
 import { getRejectedClientField } from '@/entities/client/lib/get-rejected-client-field';
-import { editedClientSchema, newClientSchema } from '@/entities/client/model/schema';
+import { getEditedClientSchema, newClientSchema } from '@/entities/client/model/schema';
 import type { Client, ClientFormValues } from '@/entities/client/model/types';
 import { isConflictError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
@@ -43,7 +43,7 @@ export function useClientForm(client: Client | undefined, onFinish: () => void):
     onFinish,
   );
   const { register, handleSubmit, formState, control, setError } = useForm<ClientFormValues>({
-    resolver: zodResolver(client ? editedClientSchema : newClientSchema),
+    resolver: zodResolver(client ? getEditedClientSchema(client.bonuses) : newClientSchema),
     defaultValues: getFormValues(client),
   });
   const password = useWatch<ClientFormValues, 'password'>({ control, name: 'password' });

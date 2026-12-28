@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { olena } from '@tests/client/fixtures';
+import { indebtedClient, olena } from '@tests/client/fixtures';
 import { createResponseError, renderWithProviders } from '@tests/providers';
 import { signIn } from '@tests/session';
 
@@ -110,6 +110,33 @@ test('sends only the changed fields', async () => {
     phone: '',
   });
   expect(showSuccessToast).toHaveBeenCalledExactlyOnceWith('Зміни збережено');
+});
+
+test('saves another field of a client with a negative balance without the bonuses', async () => {
+  renderForm(indebtedClient);
+  vi.mocked(updateClient).mockResolvedValue(indebtedClient);
+  expect(screen.getByLabelText('Бонуси')).toHaveValue('-50');
+
+  await change('Телефон', '+380501112233');
+  await submit();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+  expect(updateClient).toHaveBeenCalledExactlyOnceWith(olena.id, { phone: '+380501112233' });
+});
+
+test('lets a negative balance become zero but not another negative one', async () => {
+  renderForm(indebtedClient);
+  vi.mocked(updateClient).mockResolvedValue(olena);
+
+  await change('Бонуси', '-20');
+  await submit();
+  await waitFor(() => expect(screen.getByLabelText('Бонуси')).toHaveAccessibleDescription('Ціле число від 0'));
+  expect(updateClient).not.toHaveBeenCalled();
+
+  await change('Бонуси', '0');
+  await submit();
+  await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+  expect(updateClient).toHaveBeenCalledExactlyOnceWith(olena.id, { bonuses: 0, expectedBonuses: -50 });
 });
 
 test('explains that an email typed in another case is already taken', async () => {

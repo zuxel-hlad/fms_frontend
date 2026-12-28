@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { andrii, createPagedClients, olena } from '@tests/client/fixtures';
-import { renderWithProviders } from '@tests/providers';
+import { andrii, createPagedClients, indebtedClient, olena } from '@tests/client/fixtures';
+import { createResponseError, renderWithProviders } from '@tests/providers';
 
 import type { Client } from '@/entities/client';
 import { createClient, getClients, updateClient } from '@/entities/client/api/client-api';
@@ -136,4 +136,20 @@ test('edits a client and keeps the focus on the page when the client leaves the 
   expect(screen.queryByRole('row', { name: /Олена/ })).not.toBeInTheDocument();
   expect(lastRequest()).toEqual({ search: 'о', page: 1, pageSize: 8 });
   await waitFor(() => expect(getAddButton()).toHaveFocus());
+});
+
+test('opens the client with the current balance after the bonuses were changed meanwhile', async () => {
+  const editButton = { name: 'Редагувати клієнта «Олена»' };
+  vi.mocked(getClients)
+    .mockResolvedValueOnce(createPagedClients([olena]))
+    .mockResolvedValue(createPagedClients([indebtedClient]));
+  vi.mocked(updateClient).mockRejectedValue(createResponseError(409, 'Bonuses have been changed'));
+  renderWithProviders(<ClientsSection />);
+
+  await userEvent.click(await screen.findByRole('button', editButton));
+  await userEvent.type(await screen.findByLabelText('Бонуси'), '0{Enter}');
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await userEvent.click(screen.getByRole('button', editButton));
+
+  expect(await screen.findByLabelText('Бонуси')).toHaveValue('-50');
 });
