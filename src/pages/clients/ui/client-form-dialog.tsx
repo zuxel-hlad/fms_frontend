@@ -8,19 +8,22 @@ import { useSaving } from '@/shared/lib/use-saving';
 import { ClientForm } from './client-form';
 
 interface ClientFormDialogProps {
-  client: Client;
+  client?: Client;
   isOpen: boolean;
   finalFocus: () => HTMLElement | boolean | null;
+  onSaved: () => void;
   onClose: () => void;
 }
 
-export function ClientFormDialog({ client, isOpen, finalFocus, onClose }: ClientFormDialogProps): JSX.Element {
+export function ClientFormDialog({ client, isOpen, finalFocus, onSaved, onClose }: ClientFormDialogProps): JSX.Element {
   const t = useTranslations<'client'>('client');
   const { isSaving } = useSaving(SAVE_CLIENT_MUTATION_KEY);
 
+  const title = client ? t('editTitle', { username: client.username }) : t('newTitle');
+
   return (
     <Modal
-      title={t('editTitle', { username: client.username })}
+      title={title}
       isOpen={isOpen}
       isLocked={isSaving}
       finalFocus={finalFocus}
@@ -28,7 +31,8 @@ export function ClientFormDialog({ client, isOpen, finalFocus, onClose }: Client
     >
       <ClientForm
         client={client}
-        onClose={onClose}
+        onSaved={onSaved}
+        onCancel={onClose}
       />
     </Modal>
   );
