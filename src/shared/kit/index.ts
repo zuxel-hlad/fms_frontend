@@ -1,6 +1,8 @@
 export { ActionButton } from './action-button';
 export { AddButton } from './add-button';
+export { ChoiceGroup } from './choice-group';
 export { ColumnHead } from './column-head';
+export { ComboboxField } from './combobox-field';
 export { ConfirmDialog } from './confirm-dialog';
 export { FilterField } from './filter-field';
 export { FiltersDialog } from './filters-dialog';
@@ -17,6 +19,7 @@ export { Pagination } from './pagination';
 export { ResetFiltersButton } from './reset-filters-button';
 export { EditDeleteItems, RowMenu } from './row-menu';
 export { SectionCard } from './section-card';
+export { SelectField, SelectItems } from './select-field';
 export { SkeletonBar } from './skeleton-bar';
 export { ThemeToggle } from './theme-toggle';
 export { showErrorToast, showSuccessToast, Toaster } from './toast';

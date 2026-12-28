@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { type Pizza, usePizzaFilters, usePizzas } from '@/entities/pizza';
 import { PAGE_SIZE } from '@/shared/config';
 import { ActionButton, AddButton, ListMessage, Pagination } from '@/shared/kit';
+import { getListState } from '@/shared/lib/list-state';
 import { getPage, getPageSearch } from '@/shared/lib/page-param';
 
 import { DeletePizzaDialog } from './delete-pizza-dialog';
@@ -30,13 +31,13 @@ export function PizzasSection(): JSX.Element {
   const [isDeleteOpen, setIsDeleteOpen] = useState<boolean>(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
-  const lastPage = Math.max(pagedPizzas?.totalPages ?? 1, 1);
-  const isPageMissing = Boolean(pagedPizzas) && !isPreviousPizzasShown && page > lastPage;
-  const isListFilled = Boolean(pagedPizzas?.content.length);
-  const isNoPizzaLoaded = pagedPizzas?.totalElements === 0 && !isPreviousPizzasShown;
-  const isNothingFound = isNoPizzaLoaded && isFiltered;
-  const isListEmpty = isNoPizzaLoaded && !isFiltered;
-  const isListLoading = !isListFilled && !isNoPizzaLoaded && !isPizzasFailed;
+  const { lastPage, isPageMissing, isListFilled, isNothingFound, isListEmpty, isListLoading } = getListState({
+    pagedData: pagedPizzas,
+    page,
+    isFiltered,
+    isFailed: isPizzasFailed,
+    isPreviousShown: isPreviousPizzasShown,
+  });
 
   const openCreateForm = (): void => {
     setSelectedPizza(undefined);

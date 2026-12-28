@@ -2,6 +2,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPagedAdmins } from '@tests/admin/fixtures';
+import { createPagedClients } from '@tests/client/fixtures';
+import { createPagedOrders } from '@tests/order/fixtures';
 import { createPagedPizzas } from '@tests/pizza/fixtures';
 import { admin, signIn, tokens } from '@tests/session';
 import { AxiosError, type AxiosResponse } from 'axios';
@@ -28,6 +30,14 @@ vi.mock('@/entities/extra-ingredient/api/extra-ingredient-api', () => ({
 
 vi.mock('@/entities/admin/api/admin-api', () => ({
   getAdmins: vi.fn(() => Promise.resolve(createPagedAdmins([admin]))),
+}));
+
+vi.mock('@/entities/client/api/client-api', () => ({
+  getClients: vi.fn(() => Promise.resolve(createPagedClients([]))),
+}));
+
+vi.mock('@/entities/order/api/order-api', () => ({
+  getOrders: vi.fn(() => Promise.resolve(createPagedOrders([]))),
 }));
 
 vi.mock('@/entities/pizza/api/pizza-api', () => ({
@@ -259,6 +269,7 @@ test('opens every section from the sidebar and returns to it with Back after the
   expect(await findHomeHeading()).toBeInTheDocument();
 
   await openSection('Піци');
+  await openSection('Клієнти');
   await openSection('Адміністратори');
   await openSection('Замовлення');
   await openSection('Добавки');

@@ -1,8 +1,9 @@
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { type Admin, useAdminSaving } from '@/entities/admin';
+import { type Admin, SAVE_ADMIN_MUTATION_KEY } from '@/entities/admin';
 import { Modal } from '@/shared/kit';
+import { useSaving } from '@/shared/lib/use-saving';
 
 import { AdminForm } from './admin-form';
 
@@ -16,7 +17,7 @@ interface AdminFormDialogProps {
 
 export function AdminFormDialog({ admin, isOpen, finalFocus, onSaved, onClose }: AdminFormDialogProps): JSX.Element {
   const t = useTranslations<'admin'>('admin');
-  const { isAdminSaving } = useAdminSaving();
+  const { isSaving } = useSaving(SAVE_ADMIN_MUTATION_KEY);
 
   const title = admin ? t('editTitle', { ...admin }) : t('newTitle');
 
@@ -24,7 +25,7 @@ export function AdminFormDialog({ admin, isOpen, finalFocus, onSaved, onClose }:
     <Modal
       title={title}
       isOpen={isOpen}
-      isLocked={isAdminSaving}
+      isLocked={isSaving}
       finalFocus={finalFocus}
       onClose={onClose}
     >

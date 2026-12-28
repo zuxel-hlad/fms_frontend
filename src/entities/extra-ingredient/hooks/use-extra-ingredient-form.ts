@@ -5,7 +5,6 @@ import { useTranslations } from 'use-intl';
 
 import { createExtraIngredient, updateExtraIngredient } from '@/entities/extra-ingredient/api/extra-ingredient-api';
 import { useExtraIngredientResult } from '@/entities/extra-ingredient/hooks/use-extra-ingredient-result';
-import { SAVE_EXTRA_INGREDIENT_MUTATION_KEY } from '@/entities/extra-ingredient/hooks/use-extra-ingredient-saving';
 import { isExtraIngredientDuplicate } from '@/entities/extra-ingredient/lib/extra-ingredient-errors';
 import { saveToList } from '@/entities/extra-ingredient/lib/extra-ingredient-list';
 import { extraIngredientSchema } from '@/entities/extra-ingredient/model/schema';
@@ -15,6 +14,8 @@ import type {
   ExtraIngredientValues,
 } from '@/entities/extra-ingredient/model/types';
 import { useFieldError } from '@/shared/i18n';
+
+export const SAVE_EXTRA_INGREDIENT_MUTATION_KEY = 'saveExtraIngredient';
 
 const DUPLICATE_ERROR: ExtraIngredientErrorKey = 'extraIngredient.duplicate';
 

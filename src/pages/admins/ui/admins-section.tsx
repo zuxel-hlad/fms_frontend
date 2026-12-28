@@ -7,6 +7,7 @@ import { type Admin, useAdminFilters, useAdmins } from '@/entities/admin';
 import { useAuthUser } from '@/entities/user';
 import { PAGE_SIZE } from '@/shared/config';
 import { ActionButton, AddButton, ListMessage, Pagination } from '@/shared/kit';
+import { getListState } from '@/shared/lib/list-state';
 import { getPage, getPageSearch } from '@/shared/lib/page-param';
 
 import { AdminFilters } from './admin-filters';
@@ -20,7 +21,7 @@ export function AdminsSection(): JSX.Element {
   const t = useTranslations();
   const [searchParams] = useSearchParams();
   const page = getPage(searchParams);
-  const { filterParams, resetFilters } = useAdminFilters();
+  const { filterParams, isFiltered, resetFilters } = useAdminFilters();
   const { user } = useAuthUser();
   const { pagedAdmins, isAdminsFailed, isPreviousAdminsShown, reloadAdmins } = useAdmins({
     ...filterParams,
@@ -32,11 +33,14 @@ export function AdminsSection(): JSX.Element {
   const [isDeleteOpen, setIsDeleteOpen] = useState<boolean>(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
-  const lastPage = Math.max(pagedAdmins?.totalPages ?? 1, 1);
-  const isPageMissing = Boolean(pagedAdmins) && !isPreviousAdminsShown && page > lastPage;
-  const isListFilled = Boolean(pagedAdmins?.content.length);
-  const isNobodyFound = pagedAdmins?.totalElements === 0 && !isPreviousAdminsShown;
-  const isListLoading = !isListFilled && !isNobodyFound && !isAdminsFailed;
+  const { lastPage, isPageMissing, isListFilled, isNothingFound, isListEmpty, isListLoading } = getListState({
+    pagedData: pagedAdmins,
+    page,
+    isFiltered,
+    isFailed: isAdminsFailed,
+    isPreviousShown: isPreviousAdminsShown,
+  });
+  const isNobodyFound = isNothingFound || isListEmpty;
 
   const openCreateForm = (): void => {
     setSelectedAdmin(undefined);

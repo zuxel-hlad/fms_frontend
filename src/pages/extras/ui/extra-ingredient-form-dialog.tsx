@@ -1,8 +1,9 @@
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { type ExtraIngredient, useExtraIngredientSaving } from '@/entities/extra-ingredient';
+import { type ExtraIngredient, SAVE_EXTRA_INGREDIENT_MUTATION_KEY } from '@/entities/extra-ingredient';
 import { Modal } from '@/shared/kit';
+import { useSaving } from '@/shared/lib/use-saving';
 
 import { ExtraIngredientForm } from './extra-ingredient-form';
 
@@ -20,7 +21,7 @@ export function ExtraIngredientFormDialog({
   onClose,
 }: ExtraIngredientFormDialogProps): JSX.Element {
   const t = useTranslations<'extraIngredient'>('extraIngredient');
-  const { isExtraIngredientSaving } = useExtraIngredientSaving();
+  const { isSaving } = useSaving(SAVE_EXTRA_INGREDIENT_MUTATION_KEY);
 
   const title = extraIngredient ? t('editTitle', { ...extraIngredient }) : t('newTitle');
 
@@ -28,7 +29,7 @@ export function ExtraIngredientFormDialog({
     <Modal
       title={title}
       isOpen={isOpen}
-      isLocked={isExtraIngredientSaving}
+      isLocked={isSaving}
       finalFocus={finalFocus}
       onClose={onClose}
     >

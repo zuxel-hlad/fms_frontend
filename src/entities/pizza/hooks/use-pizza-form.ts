@@ -5,8 +5,6 @@ import { useTranslations } from 'use-intl';
 
 import { createPizza, updatePizza } from '@/entities/pizza/api/pizza-api';
 import { usePizzaResult } from '@/entities/pizza/hooks/use-pizza-result';
-import { SAVE_PIZZA_MUTATION_KEY } from '@/entities/pizza/hooks/use-pizza-saving';
-import { isPizzaDuplicate } from '@/entities/pizza/lib/is-pizza-duplicate';
 import { imgUrlSchema, pizzaSchema } from '@/entities/pizza/model/schema';
 import type {
   Pizza,
@@ -15,7 +13,10 @@ import type {
   PizzaIngredientRow,
   PizzaValues,
 } from '@/entities/pizza/model/types';
+import { isConflictError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
+
+export const SAVE_PIZZA_MUTATION_KEY = 'savePizza';
 
 const DUPLICATE_ERROR: PizzaErrorKey = 'pizza.duplicate';
 
@@ -63,7 +64,7 @@ export function usePizzaForm(pizza: Pizza | undefined, onFinish: () => void): Pi
     pizza ? updatePizza(pizza.id, values) : createPizza(values);
 
   const handleSaveError = async (error: Error): Promise<void> => {
-    if (isPizzaDuplicate(error)) {
+    if (isConflictError(error)) {
       setError('nameUa', { message: DUPLICATE_ERROR }, { shouldFocus: true });
     } else {
       await handleRequestError(error);

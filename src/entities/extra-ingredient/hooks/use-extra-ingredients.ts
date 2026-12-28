@@ -8,6 +8,7 @@ export const EXTRA_INGREDIENTS_QUERY_KEY = 'extraIngredients';
 interface ExtraIngredientsState {
   extraIngredients: ExtraIngredient[] | undefined;
   isExtraIngredientsFailed: boolean;
+  isExtraIngredientsChecked: boolean;
   extraIngredientsQueryKey: string;
   reloadExtraIngredients: () => void;
 }
@@ -16,6 +17,7 @@ export function useExtraIngredients(): ExtraIngredientsState {
   const {
     data: extraIngredients,
     isLoadingError: isExtraIngredientsFailed,
+    isFetchedAfterMount: isExtraIngredientsChecked,
     refetch,
   } = useQuery<ExtraIngredient[]>({
     queryKey: [EXTRA_INGREDIENTS_QUERY_KEY],
@@ -26,5 +28,11 @@ export function useExtraIngredients(): ExtraIngredientsState {
 
   const reloadExtraIngredients = (): void => void refetch();
 
-  return { extraIngredients, isExtraIngredientsFailed, extraIngredientsQueryKey, reloadExtraIngredients };
+  return {
+    extraIngredients,
+    isExtraIngredientsFailed,
+    isExtraIngredientsChecked,
+    extraIngredientsQueryKey,
+    reloadExtraIngredients,
+  };
 }
