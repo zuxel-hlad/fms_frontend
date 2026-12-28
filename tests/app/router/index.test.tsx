@@ -18,6 +18,7 @@ import { Role } from '@/entities/user';
 import { getAuthUser } from '@/entities/user/api/user-api';
 import { ExtrasPage } from '@/pages/extras';
 import { getRefreshToken, removeTokens } from '@/shared/api';
+import { publicInstance } from '@/shared/api/api-request';
 import { interceptedInstance } from '@/shared/api/intercepted-api-request';
 import { getAccessToken } from '@/shared/api/tokens';
 import { REFRESH_TOKEN } from '@/shared/config';
@@ -200,11 +201,13 @@ test('leaves the login page when the tokens appear from another tab', async () =
 test('says that the session has ended when the server rejects it', async () => {
   const actual = await vi.importActual<typeof import('@/entities/user/api/user-api')>('@/entities/user/api/user-api');
   const { adapter } = interceptedInstance.defaults;
+  const { adapter: publicAdapter } = publicInstance.defaults;
   const log = vi.spyOn(console, 'error');
   const request = vi.fn((config) =>
     Promise.reject(new AxiosError('rejected', undefined, config, undefined, { status: 401 } as AxiosResponse)),
   );
   interceptedInstance.defaults.adapter = request;
+  publicInstance.defaults.adapter = request;
   vi.mocked(getAuthUser).mockImplementation(actual.getAuthUser);
   await openApp('/login');
   expect(await findLoginHeading()).toBeInTheDocument();
@@ -218,6 +221,7 @@ test('says that the session has ended when the server rejects it', async () => {
   expect(getRefreshToken()).toBeUndefined();
   expect(log).not.toHaveBeenCalled();
   interceptedInstance.defaults.adapter = adapter;
+  publicInstance.defaults.adapter = publicAdapter;
 });
 
 test('opens the registration page from the login page', async () => {

@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { type LucideIcon, Trash2 } from 'lucide-react';
 import type { ComponentProps, JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -12,6 +12,7 @@ import {
 } from '@/shared/ui/alert-dialog';
 
 interface ConfirmDialogProps {
+  Icon?: LucideIcon;
   title: string;
   text: string;
   confirmLabel: string;
@@ -23,6 +24,7 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
+  Icon = Trash2,
   title,
   text,
   confirmLabel,
@@ -53,7 +55,7 @@ export function ConfirmDialog({
           aria-hidden="true"
           className="flex size-14 items-center justify-center rounded-xl bg-destructive-soft text-destructive"
         >
-          <Trash2 className="size-6.5" />
+          <Icon className="size-6.5" />
         </span>
         <AlertDialogTitle className="text-[22px] leading-tight font-bold wrap-anywhere">{title}</AlertDialogTitle>
         <AlertDialogDescription className="text-[15px] leading-5.5 text-subtle-foreground">

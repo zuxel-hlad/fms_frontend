@@ -6,7 +6,7 @@ import { createPagedPizzas, pepperoni } from '@tests/pizza/fixtures';
 import { createResponseError, renderWithProviders } from '@tests/providers';
 import { signIn } from '@tests/session';
 
-import { type Order, OrderStatus } from '@/entities/order';
+import { type Order, OrderStatus, PaymentType } from '@/entities/order';
 import { createOrder, getOrders, updateOrder } from '@/entities/order/api/order-api';
 import type { OrderListParams } from '@/entities/order/model/types';
 import { OrdersSection } from '@/pages/orders/ui/orders-section';
@@ -122,6 +122,10 @@ const chooseStatus = async (id: number, status: string): Promise<void> => {
   await userEvent.click(await screen.findByRole('menuitemradio', { name: status }));
 };
 
+const confirmPayment = (): Promise<void> => userEvent.click(screen.getByRole('button', { name: 'Підтвердити оплату' }));
+
+const confirmStatus = (): Promise<void> => userEvent.click(screen.getByRole('button', { name: 'Змінити статус' }));
+
 test('changes the status and keeps the focus on the page when the order leaves the list', async () => {
   vi.mocked(getOrders)
     .mockResolvedValueOnce(createPagedOrders([paidOrder, pendingOrder]))
@@ -145,13 +149,14 @@ test('offers another status only after the previous change is saved', async () =
   const savedOrder = new Promise<Order>((resolve) => {
     finishChange = resolve;
   });
-  const orderAfterChange = { ...pendingOrder, status: OrderStatus.PAID, updatedAt: '2026-10-11T08:00:00.123Z' };
+  const paidCashOrder = { ...pendingOrder, status: OrderStatus.PAID };
+  const orderAfterChange = { ...pendingOrder, status: OrderStatus.DONE, updatedAt: '2026-10-11T08:00:00.123Z' };
   vi.mocked(getOrders)
-    .mockResolvedValueOnce(createPagedOrders([pendingOrder]))
+    .mockResolvedValueOnce(createPagedOrders([paidCashOrder]))
     .mockResolvedValue(createPagedOrders([orderAfterChange]));
   vi.mocked(updateOrder).mockReturnValueOnce(savedOrder);
   renderWithProviders(<OrdersSection />);
-  await chooseStatus(10427, 'Оплачено');
+  await chooseStatus(10427, 'Виконано');
 
   await userEvent.click(screen.getByRole('button', { name: 'Дії із замовленням 10427' }));
   const pendingStatus = await screen.findByRole('menuitemradio', { name: 'Очікує' });
@@ -200,22 +205,82 @@ test('does not move the focus when the list is updated after a failed status cha
 });
 
 test.each([
-  [404, 'Order not found', 'Цього замовлення вже немає', 2],
-  [409, 'Order has been changed', 'Замовлення вже змінив хтось інший. Перевірте його ще раз', 2],
-  [400, 'Payment failed. Not enough bonuses', 'У клієнта недостатньо бонусів, щоб оплатити це замовлення', 1],
-  [500, 'Internal server error', 'Щось пішло не так', 1],
-])('explains a %i answer "%s" to a status change', async (status, message, text, requestCount) => {
+  [404, 'Order not found', 'Цього замовлення вже немає', 2, 0],
+  [409, 'Order has been changed', 'Замовлення вже змінив хтось інший. Перевірте його ще раз', 2, 0],
+  [400, 'Payment failed. Not enough bonuses', 'У клієнта недостатньо бонусів, щоб оплатити це замовлення', 1, 1],
+  [500, 'Internal server error', 'Щось пішло не так', 1, 1],
+])('explains a %i answer "%s" to a status change', async (status, message, text, requestCount, dialogCount) => {
   signIn();
   vi.mocked(getOrders).mockResolvedValue(createPagedOrders([paidOrder]));
   vi.mocked(updateOrder).mockRejectedValue(createResponseError(status, message));
   renderWithProviders(<OrdersSection />);
 
   await chooseStatus(10428, 'Скасовано');
+  await confirmStatus();
 
   await waitFor(() => expect(showErrorToast).toHaveBeenCalledExactlyOnceWith(text));
+  await waitFor(() => expect(screen.queryAllByRole('alertdialog')).toHaveLength(dialogCount));
   expect(getOrders).toHaveBeenCalledTimes(requestCount);
   expect(updateOrder).toHaveBeenCalledOnce();
   removeTokens();
+});
+
+test('confirms the payment with the corrected type in one request', async () => {
+  const onlineOrder = { ...pendingOrder, paymentType: PaymentType.ONLINE };
+  vi.mocked(getOrders).mockResolvedValue(createPagedOrders([onlineOrder]));
+  vi.mocked(updateOrder).mockResolvedValue({ ...pendingOrder, status: OrderStatus.PAID });
+  renderWithProviders(<OrdersSection />);
+
+  await chooseStatus(10427, 'Оплачено');
+  expect(await screen.findByRole('dialog', { name: 'Оплата замовлення 10427' })).toBeInTheDocument();
+  expect(updateOrder).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('radio', { name: 'Готівка' }));
+  await confirmPayment();
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(updateOrder).toHaveBeenCalledExactlyOnceWith(10427, {
+    status: OrderStatus.PAID,
+    paymentType: PaymentType.CASH,
+    expectedUpdatedAt: pendingOrder.updatedAt,
+  });
+  expect(screen.getByRole('button', { name: 'Дії із замовленням 10427' })).toHaveFocus();
+});
+
+test('keeps the payment open when the client lacks bonuses', async () => {
+  vi.mocked(getOrders).mockResolvedValue(createPagedOrders([{ ...pendingOrder, paymentType: PaymentType.BONUS }]));
+  vi.mocked(updateOrder).mockRejectedValue(createResponseError(400, 'Payment failed. Not enough bonuses'));
+  renderWithProviders(<OrdersSection />);
+
+  await chooseStatus(10427, 'Виконано');
+  await confirmPayment();
+
+  await waitFor(() =>
+    expect(showErrorToast).toHaveBeenCalledExactlyOnceWith('У клієнта недостатньо бонусів, щоб оплатити це замовлення'),
+  );
+  expect(screen.getByRole('dialog', { name: 'Оплата замовлення 10427' })).toBeInTheDocument();
+});
+
+test('sends nothing when the loss of bonuses is not confirmed', async () => {
+  vi.mocked(getOrders).mockResolvedValue(createPagedOrders([paidOrder]));
+  renderWithProviders(<OrdersSection />);
+
+  await chooseStatus(10428, 'Скасовано');
+  expect(await screen.findByRole('alertdialog')).toHaveAccessibleDescription(/спишеться 100 бонусів/);
+  await userEvent.click(screen.getByRole('button', { name: 'Скасувати' }));
+
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  expect(updateOrder).not.toHaveBeenCalled();
+});
+
+test('cancels a paid order of a guest at once', async () => {
+  vi.mocked(getOrders).mockResolvedValue(createPagedOrders([{ ...paidOrder, userId: null }]));
+  vi.mocked(updateOrder).mockResolvedValue(paidOrder);
+  renderWithProviders(<OrdersSection />);
+
+  await chooseStatus(10428, 'Скасовано');
+
+  await waitFor(() => expect(updateOrder).toHaveBeenCalledOnce());
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 });
 
 const createNewOrder = async (): Promise<void> => {
