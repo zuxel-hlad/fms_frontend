@@ -4,7 +4,6 @@ import { useForm, type UseFormRegister, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 
 import { useAdminResult } from '@/entities/admin/hooks/use-admin-result';
-import { SAVE_ADMIN_MUTATION_KEY } from '@/entities/admin/hooks/use-admin-saving';
 import { editedAdminSchema } from '@/entities/admin/model/schema';
 import type { Admin, AdminFormValues } from '@/entities/admin/model/types';
 import {
@@ -16,6 +15,8 @@ import {
 } from '@/entities/auth/@x/admin';
 import { getRejectedField, updatePersonalData } from '@/entities/user/@x/admin';
 import { useFieldError } from '@/shared/i18n';
+
+export const SAVE_ADMIN_MUTATION_KEY = 'saveAdmin';
 
 interface AdminFormState {
   register: UseFormRegister<AdminFormValues>;

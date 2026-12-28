@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
 import type { PersonalDataErrorKey } from '@/entities/user/model/types';
-
-export const PHONE_SEPARATORS = /[\s()-]/g;
+import { PHONE_SEPARATORS } from '@/shared/config';
 
 const INTERNATIONAL_PHONE = /^\+\d{8,15}$/;
 
@@ -13,9 +12,11 @@ const requiredName = (errorKey: PersonalDataErrorKey): z.ZodString =>
     .min(1, { error: (): PersonalDataErrorKey => errorKey });
 
 export const personalDataSchema = z.object({
-  email: z.email({
-    error: (issue): PersonalDataErrorKey => (issue.input === '' ? 'form.emailRequired' : 'form.emailInvalid'),
-  }),
+  email: z
+    .email({
+      error: (issue): PersonalDataErrorKey => (issue.input === '' ? 'form.emailRequired' : 'form.emailInvalid'),
+    })
+    .toLowerCase(),
   firstName: requiredName('form.firstNameRequired'),
   lastName: requiredName('form.lastNameRequired'),
   phone: z

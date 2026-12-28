@@ -9,11 +9,11 @@ export interface RequestResultState {
   handleRequestError: (error: Error) => Promise<void>;
 }
 
-export function useRequestResult(
-  listQueryKey: string,
-  missingMessage: string,
-  onFinish: () => void,
-): RequestResultState {
+export interface FormResultState extends RequestResultState {
+  finishWithError: (message: string) => Promise<void>;
+}
+
+export function useRequestResult(listQueryKey: string, missingMessage: string, onFinish?: () => void): FormResultState {
   const t = useTranslations<'common'>('common');
   const queryClient = useQueryClient();
 
@@ -22,24 +22,24 @@ export function useRequestResult(
   const finishWithSuccess = async (message: string): Promise<void> => {
     await reloadList();
     showSuccessToast(message);
-    onFinish();
+    onFinish?.();
   };
 
-  const finishWithMissing = async (): Promise<void> => {
+  const finishWithError = async (message: string): Promise<void> => {
     await reloadList();
-    showErrorToast(missingMessage);
-    onFinish();
+    showErrorToast(message);
+    onFinish?.();
   };
 
   const handleRequestError = async (error: Error): Promise<void> => {
     const isSessionActive = Boolean(getRefreshToken());
 
     if (isNotFoundError(error)) {
-      await finishWithMissing();
+      await finishWithError(missingMessage);
     } else if (isSessionActive) {
       showErrorToast(t('unknownError'));
     }
   };
 
-  return { finishWithSuccess, handleRequestError };
+  return { finishWithSuccess, finishWithError, handleRequestError };
 }

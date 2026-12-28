@@ -2,7 +2,9 @@ import routerEN from '@/app/router/i18n/en-US';
 import routerUA from '@/app/router/i18n/uk-UA';
 import { adminEN, adminUA } from '@/entities/admin';
 import { authEN, authUA } from '@/entities/auth';
+import { clientEN, clientUA } from '@/entities/client';
 import { extraIngredientEN, extraIngredientUA } from '@/entities/extra-ingredient';
+import { orderEN, orderUA } from '@/entities/order';
 import { pizzaEN, pizzaUA } from '@/entities/pizza';
 import { userEN, userUA } from '@/entities/user';
 import { errorEN, errorUA } from '@/pages/error';
@@ -14,7 +16,9 @@ export const messages = {
   'uk-UA': {
     ...adminUA,
     ...authUA,
+    ...clientUA,
     ...extraIngredientUA,
+    ...orderUA,
     ...pizzaUA,
     ...userUA,
     ...errorUA,
@@ -25,7 +29,9 @@ export const messages = {
   'en-US': {
     ...adminEN,
     ...authEN,
+    ...clientEN,
     ...extraIngredientEN,
+    ...orderEN,
     ...pizzaEN,
     ...userEN,
     ...errorEN,

@@ -1,5 +1,5 @@
 import { type LucideIcon, X } from 'lucide-react';
-import { type ChangeEvent, type JSX, type KeyboardEvent, useId, useRef } from 'react';
+import { type ChangeEvent, type ComponentProps, type JSX, type KeyboardEvent, useId, useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { IconButton } from '@/shared/kit/icon-button';
@@ -8,18 +8,24 @@ import { Input } from '@/shared/ui/input';
 
 import { useDelayedText } from './use-delayed-text';
 
-const INTEGER_MAX_LENGTH = 9;
-
 const APPLY_KEYS = ['Enter', 'Escape'];
 
 const keepInteger = (text: string): string => text.replace(/\D/g, '').replace(/^0+/, '');
+
+type FilterFieldKind = 'search' | 'integer' | 'date';
+
+const INPUT_PROPS: Record<FilterFieldKind, ComponentProps<'input'>> = {
+  search: { type: 'search' },
+  integer: { type: 'text', inputMode: 'numeric', maxLength: 9 },
+  date: { type: 'date', max: '9999-12-31' },
+};
 
 interface FilterFieldProps {
   label: string;
   value: string;
   icon?: LucideIcon;
   placeholder?: string;
-  isInteger?: boolean;
+  kind?: FilterFieldKind;
   className?: string;
   onApply: (value: string) => void;
 }
@@ -29,7 +35,7 @@ export function FilterField({
   value,
   icon: Icon,
   placeholder,
-  isInteger = false,
+  kind = 'search',
   className,
   onApply,
 }: FilterFieldProps): JSX.Element {
@@ -39,7 +45,7 @@ export function FilterField({
   const { text, setText, applyText, clearText } = useDelayedText(value, onApply);
 
   const changeText = ({ target }: ChangeEvent<HTMLInputElement>): void =>
-    setText(isInteger ? keepInteger(target.value) : target.value);
+    setText(kind === 'integer' ? keepInteger(target.value) : target.value);
 
   const clearField = (): void => {
     clearText();
@@ -68,11 +74,9 @@ export function FilterField({
           />
         )}
         <Input
+          {...INPUT_PROPS[kind]}
           ref={inputRef}
           id={id}
-          type={isInteger ? 'text' : 'search'}
-          inputMode={isInteger ? 'numeric' : undefined}
-          maxLength={isInteger ? INTEGER_MAX_LENGTH : undefined}
           autoComplete="off"
           placeholder={placeholder}
           value={text}

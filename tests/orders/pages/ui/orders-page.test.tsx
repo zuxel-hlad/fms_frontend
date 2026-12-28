@@ -1,9 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { createPagedOrders, paidOrder } from '@tests/order/fixtures';
+import { renderWithProviders } from '@tests/providers';
 
 import { OrdersPage } from '@/pages/orders';
 
-test('shows an empty section', () => {
-  render(<OrdersPage />);
+vi.mock('@/entities/order/api/order-api', () => ({
+  getOrders: vi.fn(() => Promise.resolve(createPagedOrders([paidOrder]))),
+}));
 
-  expect(screen.getByRole('main')).toBeEmptyDOMElement();
+test('shows the orders', async () => {
+  renderWithProviders(<OrdersPage />);
+
+  expect(await within(screen.getByRole('main')).findByRole('table', { name: 'Замовлення' })).toBeInTheDocument();
 });

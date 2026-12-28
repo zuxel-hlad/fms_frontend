@@ -4,6 +4,7 @@ import {
   newPasswordSchema,
   registerSchema,
   resetCodeSchema,
+  resetEmailSchema,
 } from '@/entities/auth/model/schema';
 
 const getMessages = (email: string, password: string): string[] =>
@@ -74,4 +75,12 @@ test('wants a new password that differs from the current one and is repeated', (
   expect(getChangeMessages('old-password', 'new-password', 'new-password')).toEqual([]);
   expect(getChangeMessages('old-password', 'old-password', 'old-password')).toEqual(['auth.passwordSame']);
   expect(getChangeMessages('old-password', 'new-password', 'other')).toEqual(['auth.passwordMismatch']);
+});
+
+test('sends the email in lower case on login, registration and password reset', () => {
+  const values = { ...admin, email: 'Admin@HotBox.test' };
+
+  expect(loginSchema.parse(values).email).toBe(admin.email);
+  expect(registerSchema.parse(values).email).toBe(admin.email);
+  expect(resetEmailSchema.parse(values).email).toBe(admin.email);
 });

@@ -1,8 +1,9 @@
 import type { JSX } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { type Pizza, usePizzaSaving } from '@/entities/pizza';
+import { type Pizza, SAVE_PIZZA_MUTATION_KEY } from '@/entities/pizza';
 import { Modal } from '@/shared/kit';
+import { useSaving } from '@/shared/lib/use-saving';
 
 import { PizzaForm } from './pizza-form';
 
@@ -16,7 +17,7 @@ interface PizzaFormDialogProps {
 
 export function PizzaFormDialog({ pizza, isOpen, finalFocus, onSaved, onClose }: PizzaFormDialogProps): JSX.Element {
   const t = useTranslations<'pizza'>('pizza');
-  const { isPizzaSaving } = usePizzaSaving();
+  const { isSaving } = useSaving(SAVE_PIZZA_MUTATION_KEY);
 
   const title = pizza ? t('editTitle', { nameUa: pizza.nameUa, nameEn: pizza.nameEn }) : t('newTitle');
 
@@ -24,7 +25,7 @@ export function PizzaFormDialog({ pizza, isOpen, finalFocus, onSaved, onClose }:
     <Modal
       title={title}
       isOpen={isOpen}
-      isLocked={isPizzaSaving}
+      isLocked={isSaving}
       finalFocus={finalFocus}
       onClose={onClose}
     >

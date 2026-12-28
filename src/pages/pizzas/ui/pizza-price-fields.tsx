@@ -15,14 +15,14 @@ export function PizzaPriceFields({ className }: PizzaPriceFieldsProps): JSX.Elem
   return (
     <>
       <FilterField
-        isInteger
+        kind="integer"
         label={t('priceMin')}
         value={filters.priceMin}
         className={className}
         onApply={(priceMin) => changeFilter('priceMin', priceMin)}
       />
       <FilterField
-        isInteger
+        kind="integer"
         label={t('priceMax')}
         value={filters.priceMax}
         className={className}

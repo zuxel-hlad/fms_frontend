@@ -19,7 +19,13 @@ test('rejects a malformed email and phone', () => {
 });
 
 test('keeps only the personal data and cleans it', () => {
-  expect(personalDataSchema.parse({ ...values, id: 1, firstName: ' Марія ', phone: '+380 (50) 321-65-87' })).toEqual(
-    values,
-  );
+  const dirtyValues = {
+    ...values,
+    id: 1,
+    email: 'Admin@HotBox.test',
+    firstName: ' Марія ',
+    phone: '+380 (50) 321-65-87',
+  };
+
+  expect(personalDataSchema.parse(dirtyValues)).toEqual(values);
 });

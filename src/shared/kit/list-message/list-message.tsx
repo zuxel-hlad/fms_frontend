@@ -7,7 +7,7 @@ interface ListMessageProps {
   Icon: LucideIcon;
   title: string;
   text?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function ListMessage({ Icon, title, text, children }: ListMessageProps): JSX.Element {
